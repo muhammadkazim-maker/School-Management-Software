@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Hadi Education System - School Discipline Tracker & Campus Issues Hub.">
+  <meta name="theme-color" content="#0F2A5C">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>School Discipline Tracker | Hadi Education System</title>
+  <meta property="og:title" content="School Discipline Tracker" />
+  <meta property="og:description" content="Hadi Education System - School Discipline Tracker & Campus Issues Hub." />
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="discipline-manifest.json">
+  <link rel="apple-touch-icon" href="assets/images/logo.png">
+  <link rel="icon" type="image/jpeg" href="assets/images/hadi-education-logo.jpg">
+
+  <!-- Inter Font (Clean, Crisp Typography) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="assets/css/discipline.css?v=v106red">
+
+  <!-- Service Worker Cache Purge for instant code refresh -->
+  <script>
+    if ('caches' in window) {
+      caches.keys().then(keys => {
+        keys.forEach(k => {
+          if (k !== 'discipline-tracker-v86-red') caches.delete(k);
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       Live Sync Status Bar
+       ========================================================================== -->
+  <div class="sync-status-bar">
+    <div class="sync-status-indicator">
+      <span class="status-dot"></span>
+      <span id="sync-mode-text">Live Shared Real-Time Mode (Multi-Device)</span>
+    </div>
+    <div style="display: flex; gap: 0.6rem; align-items: center;">
+      <span style="color: #CBD5E1; font-weight: 500;">Real-time Active</span>
+      <button class="btn btn-secondary btn-sm" onclick="openModal('settings-modal')" style="background: #FFFFFF; color: #0F172A; border: none; border-radius: 9999px; padding: 5px 15px; font-size: 0.78rem; font-weight: 700; min-height: 28px;">Firebase Setup</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       App Header with Institute Branding & Active Member Profile Chip
+       ========================================================================== -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="index.html" class="header-brand" title="Hadi Education System" onclick="if (window.appController) { event.preventDefault(); window.appController.showDashboardView(); }">
+        <img src="assets/images/hadi-education-logo.jpg" alt="HES Logo" class="header-logo">
+        <div class="brand-text">
+          <h1>
+            <span class="brand-title-text">Hadi Education System</span>
+            <span class="brand-badge">Discipline Command</span>
+          </h1>
+          <p class="brand-subtitle">Campus Disciplinary Tracker &amp; Collaboration Hub</p>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <!-- Active Member Chip (Click to switch user or view accounts) -->
+        <div id="header-member-chip" class="member-chip" title="Click to view staff profiles or switch user" role="button" tabindex="0">
+          <div id="header-member-avatar" class="member-avatar admin-avatar">MH</div>
+          <div class="member-chip-text">
+            <span id="header-member-name" class="member-name-text">Principal Muhammad Ali Hamdani</span>
+            <span id="header-member-badge" class="role-badge role-badge-admin">Admin</span>
+          </div>
+        </div>
+
+        <!-- Design Style Mode Toggle (Task-Pro vs Neo-Modern Podium) -->
+        <button id="style-toggle-btn" class="icon-btn" title="Toggle Design Style (Task-Pro / Neo-Modern Podium)" aria-label="Toggle Design Style">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg>
+        </button>
+
+        <!-- Text Size Control Button -->
+        <button id="text-size-btn" class="icon-btn" title="Toggle Text Size (Larger / Normal)" aria-label="Toggle Text Size">
+          <span style="font-weight: 700; font-size: 0.92rem; line-height: 1;">A+</span>
+        </button>
+
+        <!-- Settings Modal Trigger -->
+        <button id="settings-btn" class="icon-btn" title="Settings, Firebase, Data Exports" aria-label="Settings and Data Export">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button id="theme-toggle-btn" class="icon-btn" title="Toggle Light / Dark Mode" aria-label="Toggle Dark Mode">
+          <span id="theme-toggle-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       Main App Views Container (Dashboard + Full-Page In-App Screens)
+       ========================================================================== -->
+  <main class="main-wrapper">
+
+    <!-- VIEW 0: MAIN DASHBOARD -->
+    <div id="dashboard-view" class="app-view active">
+    <!-- Command Bento Hub (Teal School Management System Banner + 3 Equal Cards) -->
+    <section class="command-bento-section">
+      <!-- 0. SCHOOL MANAGEMENT SYSTEM TEAL BANNER (1387 x 146 Reference) -->
+      <div class="school-banner" role="banner" aria-label="School Management System">
+        <div class="school-banner-left">
+          <!-- Gold Academic Shield Crest with Open Book & Laurel Branches (#F7D76E) -->
+          <div class="school-banner-crest" aria-hidden="true">
+            <svg viewBox="0 0 100 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Left Laurel Wreath Branch -->
+              <path d="M26 78 C15 69 9 53 14 33" stroke="#F7D76E" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M13 38 C17 35 20 38 19 42 C15 43 13 41 13 38 Z" fill="#F7D76E"/>
+              <path d="M10 47 C15 44 18 47 17 51 C13 52 10 50 10 47 Z" fill="#F7D76E"/>
+              <path d="M11 56 C16 54 19 57 18 61 C14 61 11 59 11 56 Z" fill="#F7D76E"/>
+              <path d="M15 65 C20 63 23 66 22 70 C18 70 15 68 15 65 Z" fill="#F7D76E"/>
+              <path d="M21 73 C25 71 28 73 27 77 C23 77 21 75 21 73 Z" fill="#F7D76E"/>
+              <path d="M16 42 C12 40 10 36 13 34 C16 36 17 39 16 42 Z" fill="#F7D76E"/>
+              <path d="M14 51 C10 49 8 45 11 43 C14 45 15 48 14 51 Z" fill="#F7D76E"/>
+              <path d="M15 60 C11 58 9 55 12 52 C15 54 16 57 15 60 Z" fill="#F7D76E"/>
+              <path d="M19 69 C15 67 13 64 16 61 C19 63 20 66 19 69 Z" fill="#F7D76E"/>
+              <!-- Right Laurel Wreath Branch -->
+              <path d="M74 78 C85 69 91 53 86 33" stroke="#F7D76E" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M87 38 C83 35 80 38 81 42 C85 43 87 41 87 38 Z" fill="#F7D76E"/>
+              <path d="M90 47 C85 44 82 47 83 51 C87 52 90 50 90 47 Z" fill="#F7D76E"/>
+              <path d="M89 56 C84 54 81 57 82 61 C86 61 89 59 89 56 Z" fill="#F7D76E"/>
+              <path d="M85 65 C80 63 77 66 78 70 C82 70 85 68 85 65 Z" fill="#F7D76E"/>
+              <path d="M79 73 C75 71 72 73 73 77 C77 77 79 75 79 73 Z" fill="#F7D76E"/>
+              <path d="M84 42 C88 40 90 36 87 34 C84 36 83 39 84 42 Z" fill="#F7D76E"/>
+              <path d="M86 51 C90 49 92 45 89 43 C86 45 85 48 86 51 Z" fill="#F7D76E"/>
+              <path d="M85 60 C89 58 91 55 88 52 C85 54 84 57 85 60 Z" fill="#F7D76E"/>
+              <path d="M81 69 C85 67 87 64 84 61 C81 63 80 66 81 69 Z" fill="#F7D76E"/>
+              <!-- Outer Gold Academic Shield -->
+              <path d="M50 10 L75 20 V45 C75 61 64 73 50 80 C36 73 25 61 25 45 V20 L50 10 Z" stroke="#F7D76E" stroke-width="2.6" stroke-linejoin="round" fill="rgba(247, 215, 110, 0.06)"/>
+              <!-- Inner Shield Contour -->
+              <path d="M50 16 L69 24 V44 C69 57 60 67 50 73 C40 67 31 57 31 44 V24 L50 16 Z" stroke="#F7D76E" stroke-width="1.35" stroke-linejoin="round" opacity="0.82"/>
+              <!-- Open Book Inside Shield -->
+              <path d="M35 37 C41 34.5 46 36.5 50 40 C54 36.5 59 34.5 65 37 V56 C59 53.5 54 55.5 50 59 C46 55.5 41 53.5 35 56 V37 Z" stroke="#F7D76E" stroke-width="2.1" stroke-linejoin="round" fill="rgba(247, 215, 110, 0.1)"/>
+              <line x1="50" y1="40" x2="50" y2="59" stroke="#F7D76E" stroke-width="1.7"/>
+              <path d="M38.5 42.5 C42 41.5 45 42.5 47 44" stroke="#F7D76E" stroke-width="1.25" stroke-linecap="round"/>
+              <path d="M38.5 47.5 C42 46.5 45 47.5 47 49" stroke="#F7D76E" stroke-width="1.25" stroke-linecap="round"/>
+              <path d="M38.5 52 C42 51 45 52 47 53.5" stroke="#F7D76E" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+              <path d="M53 44 C55 42.5 58 41.5 61.5 42.5" stroke="#F7D76E" stroke-width="1.25" stroke-linecap="round"/>
+              <path d="M53 49 C55 47.5 58 46.5 61.5 47.5" stroke="#F7D76E" stroke-width="1.25" stroke-linecap="round"/>
+              <path d="M53 53.5 C55 52 58 51 61.5 52" stroke="#F7D76E" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+          </div>
+          <div class="school-banner-divider" aria-hidden="true"></div>
+          <h2 class="school-banner-title">School Management System</h2>
+        </div>
+
+        <!-- Right-Hand 3/4 Architectural School Elevation + Five Line-Art Animated Gears (556x146 Scene) -->
+        <div class="school-banner-scene" aria-hidden="true">
+          <!-- Static 3/4 Perspective School Architectural Elevation matching Reference -->
+          <svg class="school-arch-svg" viewBox="0 0 556 146" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground Horizon Line & Steps -->
+            <line x1="0" y1="127" x2="365" y2="127" stroke="rgba(167, 243, 240, 0.34)" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="158" y1="124" x2="226" y2="124" stroke="rgba(167, 243, 240, 0.28)" stroke-width="1.0"/>
+            <!-- Left Receding Campus Wing (3/4 perspective) -->
+            <polygon points="36,72 146,56 146,127 36,127" stroke="rgba(167, 243, 240, 0.30)" stroke-width="1.2" stroke-linejoin="round"/>
+            <polygon points="32,72 46,61 150,48 146,56" stroke="rgba(167, 243, 240, 0.32)" stroke-width="1.1" stroke-linejoin="round"/>
+            <!-- Left Wing Window Grids (Perspective aligned) -->
+            <line x1="36" y1="95" x2="146" y2="85" stroke="rgba(167, 243, 240, 0.2)" stroke-width="0.9"/>
+            <rect x="46" y="77" width="12" height="14" stroke="rgba(167, 243, 240, 0.25)" stroke-width="1.0"/>
+            <rect x="64" y="75" width="12" height="14" stroke="rgba(167, 243, 240, 0.25)" stroke-width="1.0"/>
+            <rect x="82" y="72" width="13" height="15" stroke="rgba(167, 243, 240, 0.25)" stroke-width="1.0"/>
+            <rect x="102" y="69" width="13" height="15" stroke="rgba(167, 243, 240, 0.25)" stroke-width="1.0"/>
+            <rect x="122" y="66" width="13" height="15" stroke="rgba(167, 243, 240, 0.25)" stroke-width="1.0"/>
+            <rect x="46" y="100" width="12" height="15" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="64" y="99" width="12" height="15" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="82" y="97" width="13" height="15" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="102" y="95" width="13" height="16" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="122" y="93" width="13" height="16" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <!-- Central Entrance Block & Pitched Roof -->
+            <polygon points="146,50 226,50 226,127 146,127" stroke="rgba(167, 243, 240, 0.38)" stroke-width="1.3" stroke-linejoin="round" fill="rgba(1, 95, 104, 0.12)"/>
+            <polygon points="140,50 186,33 232,50" stroke="rgba(167, 243, 240, 0.38)" stroke-width="1.3" stroke-linejoin="round"/>
+            <rect x="155" y="59" width="16" height="19" stroke="rgba(167, 243, 240, 0.3)" stroke-width="1.1"/>
+            <rect x="178" y="59" width="16" height="19" stroke="rgba(167, 243, 240, 0.3)" stroke-width="1.1"/>
+            <rect x="201" y="59" width="16" height="19" stroke="rgba(167, 243, 240, 0.3)" stroke-width="1.1"/>
+            <!-- Front Entrance Canopy & Double Doors -->
+            <rect x="160" y="88" width="52" height="39" stroke="rgba(167, 243, 240, 0.36)" stroke-width="1.2"/>
+            <line x1="156" y1="88" x2="216" y2="88" stroke="rgba(167, 243, 240, 0.4)" stroke-width="1.4"/>
+            <rect x="173" y="96" width="26" height="28" stroke="rgba(167, 243, 240, 0.34)" stroke-width="1.1"/>
+            <line x1="186" y1="96" x2="186" y2="124" stroke="rgba(167, 243, 240, 0.26)" stroke-width="1.0"/>
+            <!-- Right Side Block -->
+            <polygon points="226,56 268,62 268,127 226,127" stroke="rgba(167, 243, 240, 0.28)" stroke-width="1.15" stroke-linejoin="round"/>
+            <rect x="234" y="70" width="11" height="14" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="250" y="72" width="10" height="14" stroke="rgba(167, 243, 240, 0.22)" stroke-width="1.0"/>
+            <rect x="234" y="94" width="11" height="14" stroke="rgba(167, 243, 240, 0.2)" stroke-width="1.0"/>
+            <rect x="250" y="95" width="10" height="14" stroke="rgba(167, 243, 240, 0.2)" stroke-width="1.0"/>
+            <!-- Trees & Landscaping Shrubs Along Base -->
+            <path d="M12 127 C10 116 14 108 21 108 C28 108 32 116 30 127" stroke="rgba(167, 243, 240, 0.26)" stroke-width="1.1"/>
+            <path d="M21 127 V115" stroke="rgba(167, 243, 240, 0.2)" stroke-width="1.0"/>
+            <path d="M126 127 C126 120 133 117 139 120 C143 117 151 120 151 127" stroke="rgba(167, 243, 240, 0.28)" stroke-width="1.1"/>
+            <path d="M262 127 C262 119 270 116 277 120 C282 116 291 119 291 127" stroke="rgba(167, 243, 240, 0.26)" stroke-width="1.1"/>
+          </svg>
+
+          <!-- 5 Individual Animated Gear Rotors (Pure Bright Turquoise Line-Art #03C2BE Matching PNG) -->
+          <!-- Gear 1: cx=279, cy=61, r=23, 10 teeth, 16.0s Clockwise -->
+          <div class="gear-slot gear-slot-1" style="left: 50.18%; top: 41.78%; width: 9.35%; --gear-period: 16s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-26 -26 52 52" focusable="false">
+              <g transform="rotate(8.16)">
+                <path d="M 18.53 -3.17 L 22.88 -2.31 L 22.88 2.31 L 18.53 3.17 L 16.86 8.32 L 19.87 11.58 L 17.16 15.32 L 13.13 13.46 L 8.74 16.64 L 9.27 21.05 L 4.88 22.48 L 2.71 18.60 L -2.71 18.60 L -4.88 22.48 L -9.27 21.05 L -8.74 16.64 L -13.13 13.46 L -17.16 15.32 L -19.87 11.58 L -16.86 8.32 L -18.53 3.17 L -22.88 2.31 L -22.88 -2.31 L -18.53 -3.17 L -16.86 -8.32 L -19.87 -11.58 L -17.16 -15.32 L -13.13 -13.46 L -8.74 -16.64 L -9.27 -21.05 L -4.88 -22.48 L -2.71 -18.60 L 2.71 -18.60 L 4.88 -22.48 L 9.27 -21.05 L 8.74 -16.64 L 13.13 -13.46 L 17.16 -15.32 L 19.87 -11.58 L 16.86 -8.32 Z" fill="none" stroke="#03C2BE" stroke-width="1.25" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="13.54" fill="none" stroke="rgba(3, 194, 190, 0.72)" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="6.39" fill="none" stroke="#03C2BE" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.4" fill="none" stroke="#03C2BE" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Gear 2: cx=323, cy=85, r=27, 12 teeth, 19.2s Counterclockwise -->
+          <div class="gear-slot gear-slot-2" style="left: 58.09%; top: 58.22%; width: 10.79%; --gear-period: 19.2s; --gear-direction: reverse;">
+            <svg class="gear-rotor" viewBox="-30 -30 60 60" focusable="false">
+              <g transform="rotate(26.57)">
+                <path d="M 22.57 -3.21 L 26.91 -2.26 L 26.91 2.26 L 22.57 3.21 L 21.15 8.50 L 24.43 11.50 L 22.17 15.41 L 17.94 14.07 L 14.07 17.94 L 15.41 22.17 L 11.50 24.43 L 8.50 21.15 L 3.21 22.57 L 2.26 26.91 L -2.26 26.91 L -3.21 22.57 L -8.50 21.15 L -11.50 24.43 L -15.41 22.17 L -14.07 17.94 L -17.94 14.07 L -22.17 15.41 L -24.43 11.50 L -21.15 8.50 L -22.57 3.21 L -26.91 2.26 L -26.91 -2.26 L -22.57 -3.21 L -21.15 -8.50 L -24.43 -11.50 L -22.17 -15.41 L -17.94 -14.07 L -14.07 -17.94 L -15.41 -22.17 L -11.50 -24.43 L -8.50 -21.15 L -3.21 -22.57 L -2.26 -26.91 L 2.26 -26.91 L 3.21 -22.57 L 8.50 -21.15 L 11.50 -24.43 L 15.41 -22.17 L 14.07 -17.94 L 17.94 -14.07 L 22.17 -15.41 L 24.43 -11.50 L 21.15 -8.50 Z" fill="none" stroke="#03C2BE" stroke-width="1.25" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="16.42" fill="none" stroke="rgba(3, 194, 190, 0.72)" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="7.75" fill="none" stroke="#03C2BE" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.8" fill="none" stroke="#03C2BE" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Gear 3: cx=387, cy=65, r=48, 20 teeth, 32.0s Clockwise (Largest Center Gear) -->
+          <div class="gear-slot gear-slot-3" style="left: 69.60%; top: 44.52%; width: 18.71%; --gear-period: 32s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-52 -52 104 104" focusable="false">
+              <g transform="rotate(0)">
+                <path d="M 41.45 -3.52 L 47.94 -2.41 L 47.94 2.41 L 41.45 3.52 L 40.51 9.46 L 46.34 12.52 L 44.85 17.11 L 38.33 16.16 L 35.61 21.51 L 40.20 26.23 L 37.37 30.13 L 31.46 27.22 L 27.22 31.46 L 30.13 37.37 L 26.23 40.20 L 21.51 35.61 L 16.16 38.33 L 17.11 44.85 L 12.52 46.34 L 9.46 40.51 L 3.52 41.45 L 2.41 47.94 L -2.41 47.94 L -3.52 41.45 L -9.46 40.51 L -12.52 46.34 L -17.11 44.85 L -16.16 38.33 L -21.51 35.61 L -26.23 40.20 L -30.13 37.37 L -27.22 31.46 L -31.46 27.22 L -37.37 30.13 L -40.20 26.23 L -35.61 21.51 L -38.33 16.16 L -44.85 17.11 L -46.34 12.52 L -40.51 9.46 L -41.45 3.52 L -47.94 2.41 L -47.94 -2.41 L -41.45 -3.52 L -40.51 -9.46 L -46.34 -12.52 L -44.85 -17.11 L -38.33 -16.16 L -35.61 -21.51 L -40.20 -26.23 L -37.37 -30.13 L -31.46 -27.22 L -27.22 -31.46 L -30.13 -37.37 L -26.23 -40.20 L -21.51 -35.61 L -16.16 -38.33 L -17.11 -44.85 L -12.52 -46.34 L -9.46 -40.51 L -3.52 -41.45 L -2.41 -47.94 L 2.41 -47.94 L 3.52 -41.45 L 9.46 -40.51 L 12.52 -46.34 L 17.11 -44.85 L 16.16 -38.33 L 21.51 -35.61 L 26.23 -40.20 L 30.13 -37.37 L 27.22 -31.46 L 31.46 -27.22 L 37.37 -30.13 L 40.20 -26.23 L 35.61 -21.51 L 38.33 -16.16 L 44.85 -17.11 L 46.34 -12.52 L 40.51 -9.46 Z" fill="none" stroke="#03C2BE" stroke-width="1.35" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="29.95" fill="none" stroke="rgba(3, 194, 190, 0.75)" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="14.14" fill="none" stroke="#03C2BE" stroke-width="1.25"/>
+                <circle cx="0" cy="0" r="5.2" fill="none" stroke="#03C2BE" stroke-width="1.15"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Gear 4: cx=454, cy=92, r=32, 14 teeth, 22.4s Counterclockwise -->
+          <div class="gear-slot gear-slot-4" style="left: 81.65%; top: 63.01%; width: 12.59%; --gear-period: 22.4s; --gear-direction: reverse;">
+            <svg class="gear-rotor" viewBox="-35 -35 70 70" focusable="false">
+              <g transform="rotate(3.45)">
+                <path d="M 27.16 -3.31 L 31.92 -2.30 L 31.92 2.30 L 27.16 3.31 L 25.90 8.80 L 29.75 11.78 L 27.76 15.92 L 23.03 14.76 L 19.52 19.17 L 21.70 23.52 L 18.11 26.39 L 14.35 23.30 L 9.27 25.74 L 9.34 30.61 L 4.86 31.63 L 2.82 27.21 L -2.82 27.21 L -4.86 31.63 L -9.34 30.61 L -9.27 25.74 L -14.35 23.30 L -18.11 26.39 L -21.70 23.52 L -19.52 19.17 L -23.03 14.76 L -27.76 15.92 L -29.75 11.78 L -25.90 8.80 L -27.16 3.31 L -31.92 2.30 L -31.92 -2.30 L -27.16 -3.31 L -25.90 -8.80 L -29.75 -11.78 L -27.76 -15.92 L -23.03 -14.76 L -19.52 -19.17 L -21.70 -23.52 L -18.11 -26.39 L -14.35 -23.30 L -9.27 -25.74 L -9.34 -30.61 L -4.86 -31.63 L -2.82 -27.21 L 2.82 -27.21 L 4.86 -31.63 L 9.34 -30.61 L 9.27 -25.74 L 14.35 -23.30 L 18.11 -26.39 L 21.70 -23.52 L 19.52 -19.17 L 23.03 -14.76 L 27.76 -15.92 L 29.75 -11.78 L 25.90 -8.80 Z" fill="none" stroke="#03C2BE" stroke-width="1.25" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="19.7" fill="none" stroke="rgba(3, 194, 190, 0.72)" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="9.3" fill="none" stroke="#03C2BE" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="3.4" fill="none" stroke="#03C2BE" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Gear 5: cx=503, cy=64, r=24, 10 teeth, 16.0s Clockwise -->
+          <div class="gear-slot gear-slot-5" style="left: 90.47%; top: 43.84%; width: 9.71%; --gear-period: 16s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-27 -27 54 54" focusable="false">
+              <g transform="rotate(34.73)">
+                <path d="M 19.52 -3.34 L 23.88 -2.41 L 23.88 2.41 L 19.52 3.34 L 17.75 8.77 L 20.73 12.09 L 17.90 15.98 L 13.82 14.18 L 9.21 17.53 L 9.67 21.97 L 5.09 23.45 L 2.85 19.59 L -2.85 19.59 L -5.09 23.45 L -9.67 21.97 L -9.21 17.53 L -13.82 14.18 L -17.90 15.98 L -20.73 12.09 L -17.75 8.77 L -19.52 3.34 L -23.88 2.41 L -23.88 -2.41 L -19.52 -3.34 L -17.75 -8.77 L -20.73 -12.09 L -17.90 -15.98 L -13.82 -14.18 L -9.21 -17.53 L -9.67 -21.97 L -5.09 -23.45 L -2.85 -19.59 L 2.85 -19.59 L 5.09 -23.45 L 9.67 -21.97 L 9.21 -17.53 L 13.82 -14.18 L 17.90 -15.98 L 20.73 -12.09 L 17.75 -8.77 Z" fill="none" stroke="#03C2BE" stroke-width="1.25" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="14.26" fill="none" stroke="rgba(3, 194, 190, 0.72)" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="6.73" fill="none" stroke="#03C2BE" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.5" fill="none" stroke="#03C2BE" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Equally Sized Cards in One Desktop Row -->
+      <div class="bento-triple-grid">
+        <!-- 1. VIOLATION RECORD (Ruby-to-Burgundy with Curved Waves & Muted Crimson Clipboard Watermark) -->
+        <div class="bento-card bento-card-violation" id="card-add-violation" role="button" tabindex="0" aria-label="Open Disciplinary Violations Record" onclick="if (!event.target.closest('#btn-hero-add-violation') && !event.target.closest('.hero-trigger-btn')) { window.appController.openAllViolationsModal(); }">
+          <!-- Curved Satin Wave Overlay -->
+          <svg class="card-bg-waves" viewBox="0 0 456 235" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 195 C115 95 255 155 466 30 L466 245 L-10 245 Z" fill="rgba(255, 180, 190, 0.08)"/>
+            <path d="M-10 140 C130 95 270 205 466 100 L466 245 L-10 245 Z" fill="rgba(40, 0, 10, 0.22)"/>
+            <path d="M-10 198 C155 130 325 225 466 155 L466 245 L-10 245 Z" fill="rgba(255, 255, 255, 0.07)"/>
+          </svg>
+          <!-- Muted Crimson Incident-Report Clipboard Watermark at Top Right -->
+          <div class="card-watermark-violation" aria-hidden="true">
+            <svg viewBox="0 0 80 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="26" y="6" width="28" height="10" rx="3" stroke="rgba(255, 205, 212, 0.44)" stroke-width="2.2" fill="rgba(255, 160, 175, 0.08)"/>
+              <rect x="10" y="12" width="60" height="76" rx="8" stroke="rgba(255, 205, 212, 0.38)" stroke-width="2.2" fill="rgba(255, 160, 175, 0.05)"/>
+              <path d="M40 28 L23 58 C22.2 59.5 23.3 61.5 25 61.5 H55 C56.7 61.5 57.8 59.5 57 58 L40 28 Z" stroke="rgba(255, 205, 212, 0.44)" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="40" y1="39" x2="40" y2="50" stroke="rgba(255, 205, 212, 0.46)" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="40" cy="55.5" r="1.8" fill="rgba(255, 205, 212, 0.46)"/>
+              <line x1="22" y1="70" x2="58" y2="70" stroke="rgba(255, 205, 212, 0.36)" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="22" y1="78" x2="46" y2="78" stroke="rgba(255, 205, 212, 0.3)" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="bento-card-header">
+            <div class="bento-outline-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-card-title">Violation Record</h3>
+            <p class="bento-card-desc">Log student incidents and assign severity levels.</p>
+          </div>
+          <div class="bento-card-footer">
+            <button type="button" class="hero-trigger-btn bento-white-btn" id="btn-hero-add-violation" onclick="event.stopPropagation(); window.appController.openAddViolationModal();" aria-label="Add Violation">
+              <span>+ Add Violation</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. CAMPUS ISSUES HUB (Deep Cobalt & Royal Blue with Lower-Right 3/4 School Watermark) -->
+        <div class="bento-card bento-card-issues" id="card-issues" role="button" tabindex="0" aria-label="Open Institute Issues Hub">
+          <!-- Curved Satin Wave Overlay -->
+          <svg class="card-bg-waves" viewBox="0 0 455 235" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 190 C120 95 270 155 465 35 L465 245 L-10 245 Z" fill="rgba(96, 165, 250, 0.14)"/>
+            <path d="M-10 135 C140 90 290 195 465 100 L465 245 L-10 245 Z" fill="rgba(0, 18, 85, 0.22)"/>
+            <path d="M-10 188 C165 140 315 218 465 150 L465 245 L-10 245 Z" fill="rgba(147, 197, 253, 0.09)"/>
+          </svg>
+          <!-- Faint 3/4 School Building Watermark Along Lower-Right Edge -->
+          <div class="card-watermark-issues" aria-hidden="true">
+            <svg viewBox="0 0 210 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="4" y1="106" x2="206" y2="106" stroke="rgba(147, 197, 253, 0.45)" stroke-width="1.2"/>
+              <polygon points="18,62 96,49 96,106 18,106" stroke="rgba(147, 197, 253, 0.38)" stroke-width="1.15" stroke-linejoin="round"/>
+              <polygon points="15,62 25,53 98,43 96,49" stroke="rgba(147, 197, 253, 0.38)" stroke-width="1.05" stroke-linejoin="round"/>
+              <rect x="25" y="66" width="9" height="11" stroke="rgba(147, 197, 253, 0.32)" stroke-width="0.95"/>
+              <rect x="38" y="64" width="9" height="11" stroke="rgba(147, 197, 253, 0.32)" stroke-width="0.95"/>
+              <rect x="52" y="62" width="10" height="12" stroke="rgba(147, 197, 253, 0.32)" stroke-width="0.95"/>
+              <rect x="66" y="60" width="10" height="12" stroke="rgba(147, 197, 253, 0.32)" stroke-width="0.95"/>
+              <rect x="80" y="58" width="10" height="12" stroke="rgba(147, 197, 253, 0.32)" stroke-width="0.95"/>
+              <rect x="25" y="84" width="9" height="12" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <rect x="38" y="83" width="9" height="12" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <rect x="52" y="81" width="10" height="12" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <rect x="66" y="79" width="10" height="13" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <rect x="80" y="77" width="10" height="13" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <!-- Center Entrance Block & Gable -->
+              <polygon points="96,42 158,42 158,106 96,106" stroke="rgba(191, 219, 254, 0.5)" stroke-width="1.3" stroke-linejoin="round" fill="rgba(0, 47, 161, 0.22)"/>
+              <polygon points="91,42 127,26 163,42" stroke="rgba(191, 219, 254, 0.52)" stroke-width="1.3" stroke-linejoin="round"/>
+              <rect x="104" y="49" width="12" height="15" stroke="rgba(191, 219, 254, 0.4)" stroke-width="1.0"/>
+              <rect x="121" y="49" width="12" height="15" stroke="rgba(191, 219, 254, 0.4)" stroke-width="1.0"/>
+              <rect x="138" y="49" width="12" height="15" stroke="rgba(191, 219, 254, 0.4)" stroke-width="1.0"/>
+              <rect x="108" y="73" width="38" height="33" stroke="rgba(191, 219, 254, 0.46)" stroke-width="1.15"/>
+              <rect x="118" y="80" width="18" height="24" stroke="rgba(191, 219, 254, 0.42)" stroke-width="1.0"/>
+              <line x1="127" y1="80" x2="127" y2="104" stroke="rgba(191, 219, 254, 0.34)" stroke-width="0.9"/>
+              <!-- Right Wing -->
+              <polygon points="158,49 194,55 194,106 158,106" stroke="rgba(147, 197, 253, 0.36)" stroke-width="1.1" stroke-linejoin="round"/>
+              <rect x="165" y="61" width="9" height="12" stroke="rgba(147, 197, 253, 0.3)" stroke-width="0.95"/>
+              <rect x="178" y="63" width="9" height="12" stroke="rgba(147, 197, 253, 0.3)" stroke-width="0.95"/>
+              <rect x="165" y="81" width="9" height="12" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+              <rect x="178" y="82" width="9" height="12" stroke="rgba(147, 197, 253, 0.28)" stroke-width="0.95"/>
+            </svg>
+          </div>
+          <div class="bento-card-header">
+            <div class="bento-outline-icon">
+              <!-- Wide Academic School Building with Flag matching Reference -->
+              <svg width="42" height="38" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="2" y1="29" x2="34" y2="29"/>
+                <rect x="4" y="15" width="8" height="14"/>
+                <rect x="12" y="11" width="12" height="18"/>
+                <path d="M10 11 L18 6 L26 11"/>
+                <rect x="24" y="15" width="8" height="14"/>
+                <line x1="18" y1="1.5" x2="18" y2="6"/>
+                <path d="M18 1.5 L23 3 L18 4.5"/>
+                <rect x="6" y="18" width="2" height="3"/>
+                <rect x="6" y="23" width="2" height="3"/>
+                <rect x="28" y="18" width="2" height="3"/>
+                <rect x="28" y="23" width="2" height="3"/>
+                <path d="M15 29 V22 C15 20.5 21 20.5 21 22 V29"/>
+                <circle cx="18" cy="14" r="1.5"/>
+              </svg>
+            </div>
+            <!-- Red Unsolved first, Green Solved second -->
+            <div class="bento-status-buttons-row">
+              <button type="button" class="issue-filter-pill pill-unsolved" id="issues-card-unsolved-btn" onclick="event.stopPropagation(); window.appController.openIssuesHubWithFilter('unsolved')" title="View Unsolved Issues">
+                <span id="issues-card-unsolved-count">2</span> Unsolved
+              </button>
+              <button type="button" class="issue-filter-pill pill-solved" id="issues-card-solved-btn" onclick="event.stopPropagation(); window.appController.openIssuesHubWithFilter('solved')" title="View Solved Issues">
+                <span id="issues-card-solved-count">2</span> Solved
+              </button>
+            </div>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-card-title">Campus Issues Hub</h3>
+            <p class="bento-card-desc">Track campus issues and coordinate staff responses.</p>
+          </div>
+          <div class="bento-card-footer">
+            <button type="button" class="hero-trigger-btn bento-white-btn" id="btn-card-add-issue" onclick="event.stopPropagation(); window.appController.openAddIssueModal()">
+              <span>+ Add Issue</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. DISCIPLINARY RECORDS (Emerald & Deep Green with Stacked Report Sheets Watermark) -->
+        <div class="bento-card bento-card-records" id="card-records" role="button" tabindex="0" aria-label="Open Master Records Sheet">
+          <!-- Curved Satin Wave Overlay -->
+          <svg class="card-bg-waves" viewBox="0 0 451 235" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-10 185 C120 90 270 155 461 35 L461 245 L-10 245 Z" fill="rgba(52, 211, 153, 0.14)"/>
+            <path d="M-10 135 C135 90 285 195 461 100 L461 245 L-10 245 Z" fill="rgba(0, 35, 20, 0.22)"/>
+            <path d="M-10 184 C160 130 315 212 461 142 L461 245 L-10 245 Z" fill="rgba(110, 231, 183, 0.16)"/>
+          </svg>
+          <!-- Stacked Report Sheets Watermark at Right -->
+          <div class="card-watermark-records" aria-hidden="true">
+            <svg viewBox="0 0 112 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="28" y="8" width="70" height="90" rx="5" transform="rotate(7 63 53)" stroke="rgba(167, 243, 208, 0.28)" stroke-width="1.4" fill="rgba(167, 243, 208, 0.04)"/>
+              <rect x="20" y="15" width="70" height="90" rx="5" transform="rotate(2.5 55 60)" stroke="rgba(167, 243, 208, 0.34)" stroke-width="1.5" fill="rgba(167, 243, 208, 0.05)"/>
+              <rect x="11" y="22" width="70" height="90" rx="5" transform="rotate(-1.5 46 67)" stroke="rgba(167, 243, 208, 0.42)" stroke-width="1.6" fill="rgba(167, 243, 208, 0.07)"/>
+              <line x1="23" y1="42" x2="68" y2="41" stroke="rgba(167, 243, 208, 0.34)" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="23" y1="54" x2="68" y2="53" stroke="rgba(167, 243, 208, 0.3)" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="23" y1="66" x2="58" y2="65" stroke="rgba(167, 243, 208, 0.26)" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="23" y1="78" x2="52" y2="77" stroke="rgba(167, 243, 208, 0.24)" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="bento-card-header">
+            <div class="bento-outline-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 11 2 2 4-4"></path><path d="m9 16 2 2 4-4"></path></svg>
+            </div>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-card-title">Disciplinary Records</h3>
+            <p class="bento-card-desc">Review student histories and disciplinary reports.</p>
+          </div>
+          <div class="bento-card-footer">
+            <button type="button" class="hero-trigger-btn bento-white-btn" id="btn-card-records" onclick="event.stopPropagation(); window.appController.openRecordsModal()">
+              <span>Grand Report</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Overview Metrics (Apple Health / Modern Bento Stat Tiles) & Priority Watchlist - Temporarily hidden per user request -->
+    <section class="stats-section" style="display: none !important;" aria-hidden="true">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <h3 class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+            <span>Live Disciplinary Analytics</span>
+          </h3>
+          <span class="section-subtitle">Real-time aggregate campus health</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="window.appController.openRecordsModal()">View All Records &rarr;</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box stat-box-students">
+          <div class="stat-top-row">
+            <div class="stat-icon-wrap stat-icon-students">
+              <!-- Lucide UsersRound -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 21a8 8 0 0 0-16 0"></path><circle cx="10" cy="8" r="5"></circle><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"></path></svg>
+            </div>
+            <span class="stat-badge badge-students"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg> Active Roster</span>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number" id="stat-total-students">10</div>
+            <div class="stat-label">Total Students</div>
+          </div>
+        </div>
+
+        <div class="stat-box stat-box-violations">
+          <div class="stat-top-row">
+            <div class="stat-icon-wrap stat-icon-violations">
+              <!-- Lucide TriangleAlert -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <span class="stat-badge badge-violations"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> Incidents</span>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number" id="stat-total-violations">8</div>
+            <div class="stat-label">All Violations</div>
+          </div>
+        </div>
+
+        <div class="stat-box stat-box-week">
+          <div class="stat-top-row">
+            <div class="stat-icon-wrap stat-icon-week">
+              <!-- Lucide CalendarDays -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
+            </div>
+            <span class="stat-badge badge-week"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg> 7-Day Velocity</span>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number" id="stat-week-violations">4</div>
+            <div class="stat-label">Weekly Count</div>
+          </div>
+        </div>
+
+        <div class="stat-box stat-box-unsolved">
+          <div class="stat-top-row">
+            <div class="stat-icon-wrap stat-icon-unsolved">
+              <!-- Lucide ListChecks -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+            </div>
+            <span class="stat-badge badge-unsolved"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Action Req.</span>
+          </div>
+          <div class="stat-info">
+            <div class="stat-number" id="stat-unsolved-issues">2</div>
+            <div class="stat-label">Unsolved Issues</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 Students Priority Watchlist -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          <div class="leaderboard-title-group">
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"></circle><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"></path></svg>
+              <span>Disciplinary Priority Watchlist</span>
+            </h3>
+            <span class="leaderboard-subtitle">Students ranked by weighted severity &amp; incident count</span>
+          </div>
+          <span class="leaderboard-tag">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:inline-block; vertical-align:middle; margin-right:3px;"><circle cx="12" cy="12" r="10"></circle><line x1="22" y1="12" x2="18" y2="12"></line><line x1="6" y1="12" x2="2" y2="12"></line><line x1="12" y1="6" x2="12" y2="2"></line><line x1="12" y1="22" x2="12" y2="18"></line></svg>
+            Intervention Radar
+          </span>
+        </div>
+        <div class="leaderboard-list" id="top-5-leaderboard-list"></div>
+      </div>
+    </section>
+    </div><!-- /#dashboard-view -->
+
+    <!-- ======================================================================
+         VIEW 1: DISCIPLINARY VIOLATIONS LOG (Premium Red SaaS Shell)
+         ====================================================================== -->
+    <section id="violations-page-view" class="app-view" aria-label="Disciplinary Violations Log">
+      <div class="v-shell">
+        <!-- Mobile / Tablet Sidebar Backdrop -->
+        <div id="v-sidebar-backdrop" class="v-sidebar-backdrop" onclick="window.appController.toggleViolationSidebar(false)" aria-hidden="true"></div>
+
+        <!-- PERSISTENT LEFT SIDEBAR (Burgundy to Crimson) -->
+        <aside id="v-sidebar" class="v-sidebar" aria-label="School System Navigation">
+          <div class="v-sidebar-brand">
+            <div class="v-brand-emblem">
+              <img src="assets/images/hadi-education-logo.jpg" alt="Hadi Education System Logo" class="v-brand-logo">
+            </div>
+            <div class="v-brand-name">School Management System</div>
+            <div class="v-brand-tagline">Learn · Grow · Excel</div>
+          </div>
+
+          <nav class="v-sidebar-nav" aria-label="Primary Navigation">
+            <button type="button" class="v-nav-item" data-route="dashboard" onclick="window.appController.showDashboardView()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              </span>
+              <span class="v-nav-label">Dashboard</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="records" onclick="window.appController.openRecordsModal()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </span>
+              <span class="v-nav-label">Students</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="staff" onclick="openModal('staff-modal')">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+              </span>
+              <span class="v-nav-label">Staff</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="violations" onclick="window.appController.openAllViolationsModal()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </span>
+              <span class="v-nav-label">Violations</span>
+              <span id="v-nav-violations-count" class="v-nav-badge">0</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="issues" onclick="window.appController.openIssuesHubModal()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/><path d="M16 2v4"/><path d="M8 2v4"/></svg>
+              </span>
+              <span class="v-nav-label">Campus Issues</span>
+              <span id="v-nav-issues-count" class="v-nav-badge v-nav-badge-muted" style="display:none;">0</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="reports" onclick="window.appController.openCreateReportModal()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </span>
+              <span class="v-nav-label">Reports</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="settings" onclick="openModal('settings-modal')">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </span>
+              <span class="v-nav-label">Settings</span>
+            </button>
+
+            <button type="button" class="v-nav-item" data-route="logout" onclick="window.appController.handleSidebarLogout()">
+              <span class="v-nav-ico" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              </span>
+              <span class="v-nav-label">Logout</span>
+            </button>
+          </nav>
+
+          <div class="v-sidebar-footer">
+            <div class="v-sidebar-promo">
+              <div class="v-promo-icon" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" stroke="#FCD34D" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" stroke="#FCD34D" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M4 22h16" stroke="#FCD34D" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" fill="rgba(251, 191, 36, 0.25)" stroke="#FCD34D" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="v-promo-title">Better Discipline</div>
+              <div class="v-promo-sub">Brighter Future</div>
+            </div>
+            <div class="v-sidebar-copy">
+              <span>HES Discipline v2.0</span>
+              <span>© 2026 Hadi Education System</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE AREA -->
+        <div class="v-main-area">
+          <!-- PHASE 5: TOP BURGUNDY HEADER -->
+          <header class="v-top-header">
+            <svg class="v-header-waves" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 78 C280 28 620 92 1200 16 L1200 100 L0 100 Z" fill="rgba(255, 255, 255, 0.06)"/>
+              <path d="M0 90 C380 48 820 96 1200 44 L1200 100 L0 100 Z" fill="rgba(77, 7, 21, 0.28)"/>
+            </svg>
+            <svg class="v-header-campus" viewBox="0 0 360 96" fill="none" aria-hidden="true">
+              <line x1="10" y1="88" x2="350" y2="88" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+              <polygon points="30,52 108,42 108,88 30,88" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="rgba(255,255,255,0.03)"/>
+              <polygon points="108,32 192,32 192,88 108,88" stroke="rgba(255,255,255,0.24)" stroke-width="1.3" fill="rgba(255,255,255,0.05)"/>
+              <polygon points="102,32 150,14 198,32" stroke="rgba(255,255,255,0.26)" stroke-width="1.3" fill="rgba(255,255,255,0.04)"/>
+              <polygon points="192,42 272,52 272,88 192,88" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="rgba(255,255,255,0.03)"/>
+              <rect x="134" y="58" width="32" height="30" stroke="rgba(255,255,255,0.24)" stroke-width="1.2"/>
+              <rect x="120" y="40" width="12" height="12" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+              <rect x="144" y="40" width="12" height="12" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+              <rect x="168" y="40" width="12" height="12" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            </svg>
+
+            <div class="v-header-left">
+              <button type="button" id="v-sidebar-toggle-btn" class="v-header-menu-btn" onclick="window.appController.toggleViolationSidebar(true)" aria-label="Open Navigation Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+              </button>
+              <div class="v-header-shield" aria-hidden="true">
+                <svg width="34" height="38" viewBox="0 0 120 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M 60 6 L 108 22 C 110 58 102 90 83 111 C 74 121 64 127 60 130 C 56 127 46 121 37 111 C 18 90 10 58 12 22 Z" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>
+                  <path d="M 56 44 C 56 41.5 57.8 39.5 60 39.5 C 62.2 39.5 64 41.5 64 44 L 62.5 72 C 62.4 74 61.3 75.5 60 75.5 C 58.7 75.5 57.6 74 57.5 72 Z" fill="#FFFFFF"/>
+                  <circle cx="60" cy="90" r="5" fill="#FFFFFF"/>
+                </svg>
+              </div>
+              <div class="v-header-titles">
+                <h1 class="v-header-title">Disciplinary Violations Log</h1>
+                <p class="v-header-subtitle">Track and manage student violations efficiently.</p>
+              </div>
+            </div>
+
+            <div class="v-header-right">
+              <div class="v-header-datetime" aria-label="Current Date and Time">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <div class="v-dt-text">
+                  <span id="v-live-date" class="v-dt-date">--</span>
+                  <span id="v-live-time" class="v-dt-time">--:--</span>
+                </div>
+              </div>
+
+              <!-- Notification Bell Dropdown -->
+              <div id="v-header-notif-wrap" class="v-header-dropdown-wrap">
+                <button type="button" id="v-notif-btn" class="v-header-icon-btn" aria-label="Campus Notifications" aria-expanded="false" aria-controls="v-notif-popover">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span id="v-notif-badge" class="v-notif-badge" style="display:none;">0</span>
+                </button>
+                <div id="v-notif-popover" class="v-header-popover v-notif-popover" role="region" aria-label="Notifications">
+                  <div class="v-popover-head">
+                    <span>Notifications &amp; Open Issues</span>
+                    <button type="button" class="v-popover-link" onclick="window.appController.openIssuesHubModal()">View Hub</button>
+                  </div>
+                  <div id="v-notif-list" class="v-notif-list"></div>
+                </div>
+              </div>
+
+              <!-- Authenticated User Profile Dropdown -->
+              <div id="v-header-profile-wrap" class="v-header-dropdown-wrap">
+                <button type="button" id="v-profile-dropdown-btn" class="v-profile-chip" aria-label="Account Menu" aria-expanded="false" aria-controls="v-profile-menu">
+                  <span id="v-profile-avatar" class="v-profile-avatar">PA</span>
+                  <span class="v-profile-text">
+                    <span id="v-profile-name" class="v-profile-name">Administrator</span>
+                    <span id="v-profile-role" class="v-profile-role">Admin</span>
+                  </span>
+                  <svg class="v-profile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="v-profile-menu" class="v-header-popover v-profile-menu" role="menu" aria-label="Account Actions">
+                  <div class="v-profile-menu-head">
+                    <div id="v-menu-full-name" class="v-menu-fullname">Administrator</div>
+                    <div id="v-menu-designation" class="v-menu-desig">Staff Member</div>
+                  </div>
+                  <button type="button" class="v-menu-action" role="menuitem" onclick="window.appController.closeHeaderMenus(); openModal('staff-modal');">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                    <span>Switch Staff / Accounts</span>
+                  </button>
+                  <button type="button" class="v-menu-action" role="menuitem" onclick="window.appController.closeHeaderMenus(); openModal('settings-modal');">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.18V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-2.83.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.09 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings &amp; Cloud Sync</span>
+                  </button>
+                  <button type="button" class="v-menu-action" role="menuitem" onclick="window.appController.closeHeaderMenus(); window.appController.toggleTheme();">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <span>Toggle Light / Dark Theme</span>
+                  </button>
+                  <div class="v-menu-sep"></div>
+                  <button type="button" class="v-menu-action v-menu-danger" role="menuitem" onclick="window.appController.closeHeaderMenus(); window.appController.handleSidebarLogout();">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <span>Sign Out / Reset Session</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- PHASE 6: FOUR PREMIUM KPI STATISTIC CARDS -->
+          <div class="v-kpi-grid" aria-label="Disciplinary Key Metrics">
+            <!-- Card 1: Total Violations -->
+            <div class="v-kpi-card v-kpi-red" id="v-kpi-total">
+              <div class="v-kpi-icon-box v-kpi-ico-red" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="v-kpi-body">
+                <div class="v-kpi-top">
+                  <span id="v-kpi-total-val" class="v-kpi-val">0</span>
+                  <span id="v-kpi-total-delta" class="v-kpi-pill v-pill-red">Live</span>
+                </div>
+                <div class="v-kpi-lbl">Total Violations</div>
+              </div>
+              <svg class="v-kpi-wave" viewBox="0 0 140 50" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 44 C35 28 70 42 105 18 C122 8 134 14 140 10 L140 50 L0 50 Z" fill="rgba(215, 25, 53, 0.08)"/>
+                <path d="M0 44 C35 28 70 42 105 18 C122 8 134 14 140 10" fill="none" stroke="rgba(215, 25, 53, 0.24)" stroke-width="1.6"/>
+              </svg>
+            </div>
+
+            <!-- Card 2: Most Violent Student (Interactive) -->
+            <button type="button" class="v-kpi-card v-kpi-purple v-kpi-interactive" id="v-kpi-top-student" title="Click to inspect student disciplinary dossier">
+              <div class="v-kpi-icon-box v-kpi-ico-purple" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <div class="v-kpi-body">
+                <div class="v-kpi-top">
+                  <span id="v-kpi-top-val" class="v-kpi-val">0%</span>
+                  <span class="v-kpi-arrow" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                  </span>
+                </div>
+                <div class="v-kpi-lbl">Most Violent Student</div>
+                <div id="v-kpi-top-sub" class="v-kpi-sub">Loading...</div>
+              </div>
+              <svg class="v-kpi-wave" viewBox="0 0 140 50" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 42 C40 36 80 18 140 12 L140 50 L0 50 Z" fill="rgba(124, 58, 237, 0.07)"/>
+              </svg>
+            </button>
+
+            <!-- Card 3: Overall Conduct Score -->
+            <div class="v-kpi-card v-kpi-green" id="v-kpi-conduct">
+              <div class="v-kpi-icon-box v-kpi-ico-green" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="v-kpi-body">
+                <div class="v-kpi-top">
+                  <span id="v-kpi-conduct-val" class="v-kpi-val">--%</span>
+                  <span id="v-kpi-conduct-sub" class="v-kpi-pill v-pill-green">Clean</span>
+                </div>
+                <div class="v-kpi-lbl">Overall Conduct Score</div>
+              </div>
+              <svg class="v-kpi-wave" viewBox="0 0 140 50" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 44 C35 32 70 40 105 16 C122 8 134 12 140 8 L140 50 L0 50 Z" fill="rgba(21, 150, 106, 0.08)"/>
+                <path d="M0 44 C35 32 70 40 105 16 C122 8 134 12 140 8" fill="none" stroke="rgba(21, 150, 106, 0.25)" stroke-width="1.6"/>
+              </svg>
+            </div>
+
+            <!-- Card 4: This Month -->
+            <div class="v-kpi-card v-kpi-rose" id="v-kpi-month">
+              <div class="v-kpi-icon-box v-kpi-ico-rose" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <div class="v-kpi-body">
+                <div class="v-kpi-top">
+                  <span id="v-kpi-month-val" class="v-kpi-val">0</span>
+                  <span id="v-kpi-month-spark" class="v-kpi-bars" aria-hidden="true"></span>
+                </div>
+                <div class="v-kpi-lbl">This Month</div>
+                <div id="v-kpi-month-sub" class="v-kpi-sub">Current calendar month</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MAIN WORKSPACE + RIGHT ANALYTICS SPLIT -->
+          <div class="v-workspace-grid">
+            <!-- PHASE 7-10: CENTRAL VIOLATIONS RECORD WORKSPACE -->
+            <div class="v-record-workspace">
+              <!-- A. Workspace Header (Burgundy / Crimson) -->
+              <div class="v-record-header">
+                <div class="v-record-title-wrap">
+                  <div class="v-record-doc-ico" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  </div>
+                  <div class="v-record-heading-text">
+                    <h2 class="v-record-title">Violations Record</h2>
+                    <p id="violations-header-count-text" class="v-record-subtitle">Complete list of disciplinary violations with details.</p>
+                  </div>
+                </div>
+
+                <div class="v-record-actions">
+                  <!-- Search Input with Autocomplete Suggestions -->
+                  <div class="v-search-box-wrap">
+                    <svg class="v-search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="violations-search-input" class="v-search-input" placeholder="Search student, roll, details..." aria-label="Search student or incident" autocomplete="off">
+                    <button type="button" id="v-search-clear-btn" class="v-search-clear-btn" aria-label="Clear search" style="display:none;">&times;</button>
+                    <div id="violations-search-suggestions" class="v-search-suggestions" role="listbox" aria-label="Student suggestions"></div>
+                  </div>
+
+                  <!-- Toggle Filters Toolbar Button -->
+                  <button type="button" id="v-toggle-filters-btn" class="v-hdr-btn" aria-pressed="true" title="Show or focus filters">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    <span>Filter</span>
+                    <span id="v-active-filter-badge" class="v-filter-count-dot" style="display:none;">0</span>
+                  </button>
+
+                  <!-- Export Dropdown (CSV / PDF Report) -->
+                  <div id="v-export-dropdown-wrap" class="v-export-wrap">
+                    <button type="button" id="v-export-btn" class="v-hdr-btn" aria-expanded="false" aria-controls="v-export-menu">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                      <span>Export</span>
+                    </button>
+                    <div id="v-export-menu" class="v-export-menu" role="menu">
+                      <button type="button" class="v-export-opt" role="menuitem" onclick="window.appController.closeExportMenu(); window.appController.exportFilteredViolationsCSV();">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Export CSV (Current Filter)</span>
+                      </button>
+                      <button type="button" id="open-create-report-btn" class="v-export-opt" role="menuitem" onclick="window.appController.closeExportMenu(); window.appController.openCreateReportModal();">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <span>Create PDF Report / Print</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Primary Add Violation CTA -->
+                  <button id="violations-add-btn" class="v-hdr-cta" type="button" onclick="window.appController.openAddViolationModal();">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>Add Violation</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- B. Filter & Sort Pill Toolbar -->
+              <div id="v-filter-toolbar" class="v-filter-toolbar">
+                <div class="v-filter-pills">
+                  <select id="violations-class-filter" class="violations-rect-select" aria-label="Select Class">
+                    <option value="all">All Classes</option>
+                  </select>
+                  <select id="violations-sort-by" class="violations-rect-select" aria-label="Sort Records">
+                    <option value="most-violent">Most Violent First</option>
+                    <option value="least-violent">Least Violent First</option>
+                    <option value="most-incidents">Most Incidents</option>
+                    <option value="name-asc">Name (A–Z)</option>
+                    <option value="newest">Latest to Old</option>
+                    <option value="oldest">Old to Latest</option>
+                  </select>
+                  <select id="violations-rank-filter" class="violations-rect-select" aria-label="Filter by Severity Rank">
+                    <option value="all">All Ranks</option>
+                    <option value="Ultra">Ultra (+75)</option>
+                    <option value="Extreme">Extreme (+45)</option>
+                    <option value="High">High (+25)</option>
+                    <option value="Medium">Medium (+12)</option>
+                    <option value="Low">Low (+5)</option>
+                    <option value="Safe">Clean (0%)</option>
+                  </select>
+                  <select id="violations-date-filter" class="violations-rect-select" aria-label="Filter by Date Range">
+                    <option value="total">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="3d">Last 3 Days</option>
+                    <option value="1w">This Week (7d)</option>
+                    <option value="month">This Month</option>
+                    <option value="1m">Last 30 Days</option>
+                    <option value="custom">Custom Range</option>
+                  </select>
+
+                  <button type="button" id="v-class-mode-btn" class="v-clear-filters-btn v-mode-toggle-btn" style="display:none;" title="Switch between Violations Table and Class Student Boxes">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Class Boxes</span>
+                  </button>
+
+                  <button type="button" id="v-clear-filters-btn" class="v-clear-filters-btn" style="display:none;" onclick="window.appController.clearAllViolationFilters()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    <span>Clear Filters</span>
+                  </button>
+                </div>
+
+                <div id="violations-custom-dates" class="violations-custom-dates">
+                  <label for="violations-date-from">From:</label>
+                  <input type="date" id="violations-date-from" class="violations-date-input">
+                  <label for="violations-date-to">To:</label>
+                  <input type="date" id="violations-date-to" class="violations-date-input">
+                </div>
+              </div>
+
+              <!-- C. Main Violations Data Table / Class Roster Container -->
+              <div id="violations-student-boxes-grid" class="v-table-container"></div>
+
+              <!-- D. Pagination Footer -->
+              <div id="violations-pagination-bar" class="v-pagination-bar">
+                <div id="violations-footer-count" class="v-page-summary">Showing 0 violations</div>
+                <div class="v-page-controls-group">
+                  <label class="v-page-size-label" for="violations-page-size">
+                    <span>Rows:</span>
+                    <select id="violations-page-size" class="v-page-size-select" aria-label="Rows per page">
+                      <option value="10" selected>10</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                    </select>
+                  </label>
+                  <div id="violations-page-buttons" class="v-page-buttons"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PHASE 11: RIGHT-HAND ANALYTICS COLUMN -->
+            <aside class="v-analytics-rail" aria-label="Trend & Top Violator Analytics">
+              <!-- Card 1: Violation Trend Chart -->
+              <div class="v-analytics-card">
+                <div class="v-analytics-head">
+                  <div class="v-analytics-title-wrap">
+                    <span class="v-analytics-ico" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D71935" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    </span>
+                    <span class="v-analytics-title">Violation Trend</span>
+                  </div>
+                  <div class="v-trend-head-actions">
+                    <select id="v-trend-range-select" class="v-mini-select" aria-label="Trend time window">
+                      <option value="7">7D</option>
+                      <option value="14">14D</option>
+                      <option value="30">30D</option>
+                    </select>
+                    <span id="v-trend-badge" class="v-analytics-tag">Live</span>
+                  </div>
+                </div>
+                <div id="v-widget-trend-chart" class="v-trend-body"></div>
+              </div>
+
+              <!-- Card 2: Top Violator Profile -->
+              <div class="v-analytics-card">
+                <div class="v-analytics-head">
+                  <div class="v-analytics-title-wrap">
+                    <span class="v-analytics-ico" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D71935" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <span class="v-analytics-title">Top Violator Profile</span>
+                  </div>
+                  <button type="button" class="v-view-all-btn" onclick="window.appController.openRecordsModal()">
+                    <span>View All</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </button>
+                </div>
+                <div id="v-widget-top-student-ring" class="v-top-student-body"></div>
+              </div>
+
+              <!-- Card 3: Quick Insights (with Summary / Class / Rank switcher) -->
+              <div class="v-analytics-card">
+                <div class="v-analytics-head">
+                  <div class="v-analytics-title-wrap">
+                    <span class="v-analytics-ico" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D71935" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    </span>
+                    <span class="v-analytics-title">Quick Insights</span>
+                  </div>
+                  <span class="v-analytics-tag">Live</span>
+                </div>
+                <div class="v-insight-tabs" role="tablist" aria-label="Insights View">
+                  <button type="button" class="v-insight-tab active" data-tab="summary" role="tab" aria-selected="true" onclick="window.appController.setInsightsTab('summary')">Summary</button>
+                  <button type="button" class="v-insight-tab" data-tab="classes" role="tab" aria-selected="false" onclick="window.appController.setInsightsTab('classes')">Classes</button>
+                  <button type="button" class="v-insight-tab" data-tab="ranks" role="tab" aria-selected="false" onclick="window.appController.setInsightsTab('ranks')">Ranks</button>
+                </div>
+                <div id="v-widget-insights" class="v-insights-panel active" role="tabpanel"></div>
+                <div id="v-widget-class-ring" class="v-insights-panel" role="tabpanel" style="display:none;"></div>
+                <div id="v-widget-rank-ring" class="v-insights-panel" role="tabpanel" style="display:none;"></div>
+              </div>
+
+              <!-- System Status Banner -->
+              <button type="button" class="v-rail-status-pill" onclick="openModal('settings-modal')" title="Open sync and storage settings">
+                <span class="v-status-check" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="v-status-text">
+                  <strong id="v-sync-status-title">System Running Smoothly</strong>
+                  <small id="v-sync-status-sub">All records are up to date</small>
+                </span>
+                <span class="v-status-dot" aria-hidden="true"></span>
+              </button>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: CAMPUS ISSUES HUB (Full-Page In-App Window)
+         ====================================================================== -->
+    <section id="issues-page-view" class="app-view" aria-label="Campus Issues Hub">
+      <div class="app-page-header issues-page-header">
+        <svg class="card-bg-waves" viewBox="0 0 1387 104" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 88 C320 20 680 78 1407 8 L1407 114 L-20 114 Z" fill="rgba(96, 165, 250, 0.14)"/>
+          <path d="M-20 60 C380 35 820 96 1407 42 L1407 114 L-20 114 Z" fill="rgba(0, 18, 85, 0.22)"/>
+          <path d="M-20 90 C440 52 940 105 1407 68 L1407 114 L-20 114 Z" fill="rgba(147, 197, 253, 0.08)"/>
+        </svg>
+        <div class="app-page-gears" aria-hidden="true">
+          <div class="gear-slot" style="left: 16%; top: 38%; width: 22%; --gear-period: 16s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-26 -26 52 52" focusable="false">
+              <g transform="rotate(8.16)">
+                <path d="M 18.53 -3.17 L 22.88 -2.31 L 22.88 2.31 L 18.53 3.17 L 16.86 8.32 L 19.87 11.58 L 17.16 15.32 L 13.13 13.46 L 8.74 16.64 L 9.27 21.05 L 4.88 22.48 L 2.71 18.60 L -2.71 18.60 L -4.88 22.48 L -9.27 21.05 L -8.74 16.64 L -13.13 13.46 L -17.16 15.32 L -19.87 11.58 L -16.86 8.32 L -18.53 3.17 L -22.88 2.31 L -22.88 -2.31 L -18.53 -3.17 L -16.86 -8.32 L -19.87 -11.58 L -17.16 -15.32 L -13.13 -13.46 L -8.74 -16.64 L -9.27 -21.05 L -4.88 -22.48 L -2.71 -18.60 L 2.71 -18.60 L 4.88 -22.48 L 9.27 -21.05 L 8.74 -16.64 L 13.13 -13.46 L 17.16 -15.32 L 19.87 -11.58 L 16.86 -8.32 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="13.54" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="6.39" fill="none" stroke="currentColor" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.4" fill="none" stroke="currentColor" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+          <div class="gear-slot" style="left: 36%; top: 62%; width: 26%; --gear-period: 19.2s; --gear-direction: reverse;">
+            <svg class="gear-rotor" viewBox="-30 -30 60 60" focusable="false">
+              <g transform="rotate(26.57)">
+                <path d="M 22.57 -3.21 L 26.91 -2.26 L 26.91 2.26 L 22.57 3.21 L 21.15 8.50 L 24.43 11.50 L 22.17 15.41 L 17.94 14.07 L 14.07 17.94 L 15.41 22.17 L 11.50 24.43 L 8.50 21.15 L 3.21 22.57 L 2.26 26.91 L -2.26 26.91 L -3.21 22.57 L -8.50 21.15 L -11.50 24.43 L -15.41 22.17 L -14.07 17.94 L -17.94 14.07 L -22.17 15.41 L -24.43 11.50 L -21.15 8.50 L -22.57 3.21 L -26.91 2.26 L -26.91 -2.26 L -22.57 -3.21 L -21.15 -8.50 L -24.43 -11.50 L -22.17 -15.41 L -17.94 -14.07 L -14.07 -17.94 L -15.41 -22.17 L -11.50 -24.43 L -8.50 -21.15 L -3.21 -22.57 L -2.26 -26.91 L 2.26 -26.91 L 3.21 -22.57 L 8.50 -21.15 L 11.50 -24.43 L 15.41 -22.17 L 14.07 -17.94 L 17.94 -14.07 L 22.17 -15.41 L 24.43 -11.50 L 21.15 -8.50 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="16.42" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="7.75" fill="none" stroke="currentColor" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.8" fill="none" stroke="currentColor" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+          <div class="gear-slot" style="left: 68%; top: 44%; width: 42%; --gear-period: 32s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-52 -52 104 104" focusable="false">
+              <g transform="rotate(0)">
+                <path d="M 41.45 -3.52 L 47.94 -2.41 L 47.94 2.41 L 41.45 3.52 L 40.51 9.46 L 46.34 12.52 L 44.85 17.11 L 38.33 16.16 L 35.61 21.51 L 40.20 26.23 L 37.37 30.13 L 31.46 27.22 L 27.22 31.46 L 30.13 37.37 L 26.23 40.20 L 21.51 35.61 L 16.16 38.33 L 17.11 44.85 L 12.52 46.34 L 9.46 40.51 L 3.52 41.45 L 2.41 47.94 L -2.41 47.94 L -3.52 41.45 L -9.46 40.51 L -12.52 46.34 L -17.11 44.85 L -16.16 38.33 L -21.51 35.61 L -26.23 40.20 L -30.13 37.37 L -27.22 31.46 L -31.46 27.22 L -37.37 30.13 L -40.20 26.23 L -35.61 21.51 L -38.33 16.16 L -44.85 17.11 L -46.34 12.52 L -40.51 9.46 L -41.45 3.52 L -47.94 2.41 L -47.94 -2.41 L -41.45 -3.52 L -40.51 -9.46 L -46.34 -12.52 L -44.85 -17.11 L -38.33 -16.16 L -35.61 -21.51 L -40.20 -26.23 L -37.37 -30.13 L -31.46 -27.22 L -27.22 -31.46 L -30.13 -37.37 L -26.23 -40.20 L -21.51 -35.61 L -16.16 -38.33 L -17.11 -44.85 L -12.52 -46.34 L -9.46 -40.51 L -3.52 -41.45 L -2.41 -47.94 L 2.41 -47.94 L 3.52 -41.45 L 9.46 -40.51 L 12.52 -46.34 L 17.11 -44.85 L 16.16 -38.33 L 21.51 -35.61 L 26.23 -40.20 L 30.13 -37.37 L 27.22 -31.46 L 31.46 -27.22 L 37.37 -30.13 L 40.20 -26.23 L 35.61 -21.51 L 38.33 -16.16 L 44.85 -17.11 L 46.34 -12.52 L 40.51 -9.46 Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="29.95" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="14.14" fill="none" stroke="currentColor" stroke-width="1.25"/>
+                <circle cx="0" cy="0" r="5.2" fill="none" stroke="currentColor" stroke-width="1.15"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="app-page-watermark app-page-watermark-issues" aria-hidden="true">
+          <svg viewBox="0 0 210 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <line x1="4" y1="106" x2="206" y2="106" stroke="rgba(147, 197, 253, 0.34)" stroke-width="1.2"/>
+            <polygon points="18,62 96,49 96,106 18,106" stroke="rgba(147, 197, 253, 0.3)" stroke-width="1.15" stroke-linejoin="round"/>
+            <polygon points="15,62 25,53 98,43 96,49" stroke="rgba(147, 197, 253, 0.3)" stroke-width="1.05" stroke-linejoin="round"/>
+            <polygon points="96,42 158,42 158,106 96,106" stroke="rgba(191, 219, 254, 0.4)" stroke-width="1.25" stroke-linejoin="round"/>
+            <polygon points="91,42 127,26 163,42" stroke="rgba(191, 219, 254, 0.42)" stroke-width="1.25" stroke-linejoin="round"/>
+            <rect x="108" y="73" width="38" height="33" stroke="rgba(191, 219, 254, 0.36)" stroke-width="1.15"/>
+            <polygon points="158,49 194,55 194,106 158,106" stroke="rgba(147, 197, 253, 0.28)" stroke-width="1.1" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="app-page-header-left">
+          <button type="button" class="app-back-btn" onclick="window.appController.showDashboardView()" aria-label="Back to Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Back</span>
+          </button>
+          <div class="app-page-icon-wrap issues-icon-wrap">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V11l7-4 7 4v10"></path><path d="M9 21v-5h6v5"></path><path d="M12 7V3l3 1.5L12 6"></path></svg>
+          </div>
+          <div class="app-page-title-group">
+            <h2 class="app-page-title">Campus Issues Hub</h2>
+            <p id="issues-header-count-text" class="app-page-subtitle">2 unsolved of 4 total</p>
+          </div>
+        </div>
+        <div class="app-page-header-actions">
+          <button id="open-add-issue-btn" class="app-page-btn-primary issues-add-cta" type="button" onclick="window.appController.openAddIssueModal()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Add Issue</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="app-page-card">
+        <!-- 3 Equal Solid Filter Buttons (Blue, Red, Green) in One Row -->
+        <div class="issue-filter-buttons">
+          <button type="button" class="issue-filter-btn btn-all-issues active" data-status="all" title="View All Institute Issues">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            <span>All Issues</span>
+            <span id="issue-count-all" class="count-badge count-badge-blue">4</span>
+          </button>
+          <button type="button" class="issue-filter-btn btn-unsolved-issues" data-status="unsolved" title="View Unsolved Problems">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span>Unsolved</span>
+            <span id="issue-count-unsolved" class="count-badge count-badge-red">2</span>
+          </button>
+          <button type="button" class="issue-filter-btn btn-solved-issues" data-status="solved" title="View Resolved Issues">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            <span>Solved</span>
+            <span id="issue-count-solved" class="count-badge count-badge-green">2</span>
+          </button>
+        </div>
+
+        <!-- Toolbar: Search, Priority Filter, Sort -->
+        <div class="issue-action-bar">
+          <div class="issue-search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="issue-search-input" class="issue-search-box" placeholder="Search issues by title, details or reporter..." aria-label="Search institute issues">
+          </div>
+          <div class="issue-dropdowns-group">
+            <div class="select-pill-wrap">
+              <select id="issue-priority-filter" class="issue-toolbar-select" aria-label="Filter by priority">
+                <option value="all">All Priorities</option>
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+              </select>
+            </div>
+            <div class="select-pill-wrap">
+              <select id="issue-sort-by" class="issue-toolbar-select" aria-label="Sort issues">
+                <option value="newest">Newest First</option>
+                <option value="efforts">Most Efforts</option>
+                <option value="priority">Highest Priority</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority Legend -->
+        <div class="priority-legend-row">
+          <span style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); margin-right: 0.35rem;">Strip Indicators:</span>
+          <span class="legend-badge"><span class="legend-dot legend-dot-high"></span> High</span>
+          <span class="legend-badge"><span class="legend-dot legend-dot-med"></span> Medium</span>
+          <span class="legend-badge"><span class="legend-dot legend-dot-low"></span> Low</span>
+          <span class="legend-badge"><span class="legend-dot legend-dot-solved"></span> Solved</span>
+        </div>
+
+        <!-- Issues Cards Grid -->
+        <div id="issues-list-container" class="issues-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: DISCIPLINARY RECORDS / MASTER SHEET (Full-Page In-App Window)
+         ====================================================================== -->
+    <section id="records-page-view" class="app-view" aria-label="Master Discipline Sheet">
+      <div class="app-page-header records-page-header">
+        <svg class="card-bg-waves" viewBox="0 0 1387 104" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 88 C320 20 680 78 1407 8 L1407 114 L-20 114 Z" fill="rgba(52, 211, 153, 0.14)"/>
+          <path d="M-20 60 C380 35 820 96 1407 42 L1407 114 L-20 114 Z" fill="rgba(0, 35, 20, 0.22)"/>
+          <path d="M-20 90 C440 52 940 105 1407 68 L1407 114 L-20 114 Z" fill="rgba(110, 231, 183, 0.14)"/>
+        </svg>
+        <div class="app-page-gears" aria-hidden="true">
+          <div class="gear-slot" style="left: 16%; top: 38%; width: 22%; --gear-period: 16s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-26 -26 52 52" focusable="false">
+              <g transform="rotate(8.16)">
+                <path d="M 18.53 -3.17 L 22.88 -2.31 L 22.88 2.31 L 18.53 3.17 L 16.86 8.32 L 19.87 11.58 L 17.16 15.32 L 13.13 13.46 L 8.74 16.64 L 9.27 21.05 L 4.88 22.48 L 2.71 18.60 L -2.71 18.60 L -4.88 22.48 L -9.27 21.05 L -8.74 16.64 L -13.13 13.46 L -17.16 15.32 L -19.87 11.58 L -16.86 8.32 L -18.53 3.17 L -22.88 2.31 L -22.88 -2.31 L -18.53 -3.17 L -16.86 -8.32 L -19.87 -11.58 L -17.16 -15.32 L -13.13 -13.46 L -8.74 -16.64 L -9.27 -21.05 L -4.88 -22.48 L -2.71 -18.60 L 2.71 -18.60 L 4.88 -22.48 L 9.27 -21.05 L 8.74 -16.64 L 13.13 -13.46 L 17.16 -15.32 L 19.87 -11.58 L 16.86 -8.32 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="13.54" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="6.39" fill="none" stroke="currentColor" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.4" fill="none" stroke="currentColor" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+          <div class="gear-slot" style="left: 36%; top: 62%; width: 26%; --gear-period: 19.2s; --gear-direction: reverse;">
+            <svg class="gear-rotor" viewBox="-30 -30 60 60" focusable="false">
+              <g transform="rotate(26.57)">
+                <path d="M 22.57 -3.21 L 26.91 -2.26 L 26.91 2.26 L 22.57 3.21 L 21.15 8.50 L 24.43 11.50 L 22.17 15.41 L 17.94 14.07 L 14.07 17.94 L 15.41 22.17 L 11.50 24.43 L 8.50 21.15 L 3.21 22.57 L 2.26 26.91 L -2.26 26.91 L -3.21 22.57 L -8.50 21.15 L -11.50 24.43 L -15.41 22.17 L -14.07 17.94 L -17.94 14.07 L -22.17 15.41 L -24.43 11.50 L -21.15 8.50 L -22.57 3.21 L -26.91 2.26 L -26.91 -2.26 L -22.57 -3.21 L -21.15 -8.50 L -24.43 -11.50 L -22.17 -15.41 L -17.94 -14.07 L -14.07 -17.94 L -15.41 -22.17 L -11.50 -24.43 L -8.50 -21.15 L -3.21 -22.57 L -2.26 -26.91 L 2.26 -26.91 L 3.21 -22.57 L 8.50 -21.15 L 11.50 -24.43 L 15.41 -22.17 L 14.07 -17.94 L 17.94 -14.07 L 22.17 -15.41 L 24.43 -11.50 L 21.15 -8.50 Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="16.42" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.1"/>
+                <circle cx="0" cy="0" r="7.75" fill="none" stroke="currentColor" stroke-width="1.15"/>
+                <circle cx="0" cy="0" r="2.8" fill="none" stroke="currentColor" stroke-width="1.05"/>
+              </g>
+            </svg>
+          </div>
+          <div class="gear-slot" style="left: 68%; top: 44%; width: 42%; --gear-period: 32s; --gear-direction: normal;">
+            <svg class="gear-rotor" viewBox="-52 -52 104 104" focusable="false">
+              <g transform="rotate(0)">
+                <path d="M 41.45 -3.52 L 47.94 -2.41 L 47.94 2.41 L 41.45 3.52 L 40.51 9.46 L 46.34 12.52 L 44.85 17.11 L 38.33 16.16 L 35.61 21.51 L 40.20 26.23 L 37.37 30.13 L 31.46 27.22 L 27.22 31.46 L 30.13 37.37 L 26.23 40.20 L 21.51 35.61 L 16.16 38.33 L 17.11 44.85 L 12.52 46.34 L 9.46 40.51 L 3.52 41.45 L 2.41 47.94 L -2.41 47.94 L -3.52 41.45 L -9.46 40.51 L -12.52 46.34 L -17.11 44.85 L -16.16 38.33 L -21.51 35.61 L -26.23 40.20 L -30.13 37.37 L -27.22 31.46 L -31.46 27.22 L -37.37 30.13 L -40.20 26.23 L -35.61 21.51 L -38.33 16.16 L -44.85 17.11 L -46.34 12.52 L -40.51 9.46 L -41.45 3.52 L -47.94 2.41 L -47.94 -2.41 L -41.45 -3.52 L -40.51 -9.46 L -46.34 -12.52 L -44.85 -17.11 L -38.33 -16.16 L -35.61 -21.51 L -40.20 -26.23 L -37.37 -30.13 L -31.46 -27.22 L -27.22 -31.46 L -30.13 -37.37 L -26.23 -40.20 L -21.51 -35.61 L -16.16 -38.33 L -17.11 -44.85 L -12.52 -46.34 L -9.46 -40.51 L -3.52 -41.45 L -2.41 -47.94 L 2.41 -47.94 L 3.52 -41.45 L 9.46 -40.51 L 12.52 -46.34 L 17.11 -44.85 L 16.16 -38.33 L 21.51 -35.61 L 26.23 -40.20 L 30.13 -37.37 L 27.22 -31.46 L 31.46 -27.22 L 37.37 -30.13 L 40.20 -26.23 L 35.61 -21.51 L 38.33 -16.16 L 44.85 -17.11 L 46.34 -12.52 L 40.51 -9.46 Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                <circle cx="0" cy="0" r="29.95" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="14.14" fill="none" stroke="currentColor" stroke-width="1.25"/>
+                <circle cx="0" cy="0" r="5.2" fill="none" stroke="currentColor" stroke-width="1.15"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="app-page-watermark app-page-watermark-records" aria-hidden="true">
+          <svg viewBox="0 0 112 122" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="28" y="8" width="70" height="90" rx="5" transform="rotate(7 63 53)" stroke="rgba(167, 243, 208, 0.26)" stroke-width="1.4"/>
+            <rect x="20" y="15" width="70" height="90" rx="5" transform="rotate(2.5 55 60)" stroke="rgba(167, 243, 208, 0.32)" stroke-width="1.5"/>
+            <rect x="11" y="22" width="70" height="90" rx="5" transform="rotate(-1.5 46 67)" stroke="rgba(167, 243, 208, 0.38)" stroke-width="1.6"/>
+            <line x1="23" y1="42" x2="68" y2="41" stroke="rgba(167, 243, 208, 0.3)" stroke-width="1.4" stroke-linecap="round"/>
+            <line x1="23" y1="54" x2="68" y2="53" stroke="rgba(167, 243, 208, 0.26)" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="app-page-header-left">
+          <button type="button" class="app-back-btn" onclick="window.appController.showDashboardView()" aria-label="Back to Dashboard">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Back</span>
+          </button>
+          <div class="app-page-icon-wrap records-icon-wrap">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 11 2 2 4-4"></path><path d="m9 16 2 2 4-4"></path></svg>
+          </div>
+          <div class="app-page-title-group">
+            <h2 class="app-page-title">Master Discipline Sheet</h2>
+            <p class="app-page-subtitle">Full student roster, cumulative severity meters, and printable dossiers</p>
+          </div>
+        </div>
+        <div class="app-page-header-actions">
+          <button id="export-records-csv-btn" class="app-page-btn-secondary" type="button">Export CSV</button>
+          <button class="app-page-btn-primary records-add-cta" type="button" onclick="openModal('add-student-modal')">+ Add Student</button>
+        </div>
+      </div>
+
+      <div class="app-page-card">
+        <div class="table-toolbar" style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+          <div class="table-toolbar-left" style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; flex: 1;">
+            <div class="issue-search-wrap" style="min-width: 200px; flex: 1; max-width: 320px;">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" id="records-search-input" class="issue-search-box" placeholder="Filter student or roll..." aria-label="Filter student or roll" style="font-size: 0.85rem;">
+            </div>
+            <select id="records-class-filter" class="issue-toolbar-select" style="min-width: 130px; height: 38px; border-radius: var(--radius-control); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.85rem; padding: 0 0.6rem;">
+              <option value="all">All Classes</option>
+              <option value="10">10</option>
+              <option value="10(arts)">10(arts)</option>
+              <option value="9A">9A</option>
+              <option value="9B">9B</option>
+              <option value="8">8</option>
+              <option value="7">7</option>
+            </select>
+            <select id="records-sort-by" class="issue-toolbar-select" style="min-width: 195px; height: 38px; border-radius: var(--radius-control); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.85rem; padding: 0 0.6rem;">
+              <option value="violations-desc">Most Violations First</option>
+              <option value="violations-asc">Least Violations First</option>
+              <option value="severity-desc">Highest Severity</option>
+              <option value="name-asc">Name (A-Z)</option>
+              <option value="class-asc">Class</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Student Name & Roll</th>
+                <th>Class</th>
+                <th>Total Violations</th>
+                <th>Last Violation</th>
+                <th style="min-width: 150px;">Severity Meter</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="master-records-table-body"></tbody>
+          </table>
+        </div>
+        <div class="pagination-bar" id="master-records-pagination"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================================================
+       Bottom Navigation Bar (Mobile Experience)
+       ========================================================================== -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button id="nav-home" class="bottom-nav-item active" aria-label="Go to Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Home</span>
+      </button>
+      <button id="nav-violation" class="bottom-nav-item" aria-label="Add Violation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span>Violation</span>
+      </button>
+      <button id="nav-issues" class="bottom-nav-item" aria-label="Issues Hub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+        <span>Issues</span>
+      </button>
+      <button id="nav-records" class="bottom-nav-item" aria-label="Master Records">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"></path></svg>
+        <span>Records</span>
+      </button>
+      <button id="nav-staff" class="bottom-nav-item" aria-label="Staff Accounts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Staff</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL 1: ADD VIOLATION
+       ========================================================================== -->
+  <div id="add-violation-modal" class="modal-overlay">
+    <div class="modal-container violation-form-dialog">
+      <!-- Curved Rectangular Violation Form Header Bar -->
+      <div class="violation-form-header-bar">
+        <div class="vf-header-content">
+          <div class="vf-header-emblem">
+            <svg width="38" height="42" viewBox="0 0 120 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Institutional Heraldic Shield -->
+              <path d="M 60 6 L 108 22 C 110 58 102 90 83 111 C 74 121 64 127 60 130 C 56 127 46 121 37 111 C 18 90 10 58 12 22 Z"
+                    fill="rgba(255, 255, 255, 0.14)"
+                    stroke="#FFFFFF"
+                    stroke-width="4.2"
+                    stroke-linejoin="round"/>
+              <!-- Inner Shield Contour Bevel -->
+              <path d="M 60 15 L 99 28 C 100.5 58 94 85 77 104 C 69.5 112.5 62.5 117.5 60 119.5 C 57.5 117.5 50.5 112.5 43 104 C 26 85 19.5 58 21 28 Z"
+                    fill="none"
+                    stroke="rgba(255, 255, 255, 0.48)"
+                    stroke-width="2.0"
+                    stroke-linejoin="round"/>
+              <!-- Bold Violation Alert Triangle (Solid Crisp White) -->
+              <path d="M 55.6 38.5 L 32.8 79.5 C 30.9 82.9 33.4 87 37.2 87 L 82.8 87 C 86.6 87 89.1 82.9 87.2 79.5 L 64.4 38.5 C 62.5 35.1 57.5 35.1 55.6 38.5 Z"
+                    fill="#FFFFFF"
+                    stroke="#FFFFFF"
+                    stroke-width="2.0"
+                    stroke-linejoin="round"/>
+              <!-- Deep Crimson Exclamation Cutout Signifying Violation -->
+              <path d="M 56.6 50.5 C 56.6 48.6 58.1 47 60 47 C 61.9 47 63.4 48.6 63.4 50.5 L 62.3 67.5 C 62.2 69 61.2 70 60 70 C 58.8 70 57.8 69 57.7 67.5 Z"
+                    fill="#9E0B13"/>
+              <circle cx="60" cy="77.5" r="3.8" fill="#9E0B13"/>
+              <!-- Official Citation Base Accent Bar -->
+              <line x1="48" y1="97" x2="72" y2="97" stroke="rgba(255, 255, 255, 0.72)" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="vf-header-divider"></div>
+          <div class="vf-header-titles">
+            <h3 class="vf-bar-title">Violation Form</h3>
+            <span class="vf-bar-subtitle">Hadi Disciplinary Citation &amp; Misbehavior Dossier</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn vf-close-btn" onclick="closeModal('add-violation-modal')" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="add-violation-form" novalidate>
+        <div class="modal-body vf-modal-body">
+          <!-- Exact Center Watermark matching Header Violation Crest 100% -->
+          <div class="vf-form-watermark" aria-hidden="true">
+            <svg viewBox="0 0 120 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Outer Institutional Heraldic Shield -->
+              <path d="M 60 6 L 108 22 C 110 58 102 90 83 111 C 74 121 64 127 60 130 C 56 127 46 121 37 111 C 18 90 10 58 12 22 Z"
+                    fill="rgba(220, 38, 38, 0.055)"
+                    stroke="rgba(185, 28, 28, 0.22)"
+                    stroke-width="2.6"
+                    stroke-linejoin="round"/>
+              <!-- Inner Shield Contour Bevel -->
+              <path d="M 60 15 L 99 28 C 100.5 58 94 85 77 104 C 69.5 112.5 62.5 117.5 60 119.5 C 57.5 117.5 50.5 112.5 43 104 C 26 85 19.5 58 21 28 Z"
+                    fill="none"
+                    stroke="rgba(220, 38, 38, 0.14)"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"/>
+              <!-- Bold Violation Alert Triangle -->
+              <path d="M 55.6 38.5 L 32.8 79.5 C 30.9 82.9 33.4 87 37.2 87 L 82.8 87 C 86.6 87 89.1 82.9 87.2 79.5 L 64.4 38.5 C 62.5 35.1 57.5 35.1 55.6 38.5 Z"
+                    fill="rgba(220, 38, 38, 0.11)"
+                    stroke="rgba(185, 28, 28, 0.22)"
+                    stroke-width="2.0"
+                    stroke-linejoin="round"/>
+              <!-- Crisp Exclamation Mark Signifying Violation -->
+              <path d="M 56.6 50.5 C 56.6 48.6 58.1 47 60 47 C 61.9 47 63.4 48.6 63.4 50.5 L 62.3 67.5 C 62.2 69 61.2 70 60 70 C 58.8 70 57.8 69 57.7 67.5 Z"
+                    fill="rgba(185, 28, 28, 0.28)"/>
+              <circle cx="60" cy="77.5" r="3.8" fill="rgba(185, 28, 28, 0.28)"/>
+              <!-- Official Citation Base Accent Bar -->
+              <line x1="48" y1="97" x2="72" y2="97" stroke="rgba(185, 28, 28, 0.20)" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- Hidden Student Select for internal backwards compatibility -->
+          <select id="v-student-select" style="display: none;" tabindex="-1" aria-hidden="true">
+            <option value="">-- Choose or Search Student --</option>
+          </select>
+          <input type="hidden" id="v-student-id" value="">
+
+          <!-- Row 1: Student Name (left) & Father Name in front of it (right) -->
+          <div class="vf-row-2col">
+            <!-- Student Name Section -->
+            <div class="form-group vf-field-group">
+              <div class="vf-field-bar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <label for="v-student-name" class="vf-field-label">Student Name *</label>
+              </div>
+              <div class="vf-input-wrap" style="position: relative;">
+                <input type="text" id="v-student-name" class="form-control vf-input-bar" placeholder="Search or type student name..." autocomplete="off" required aria-describedby="vf-error-student">
+                <div id="vf-primary-student-suggestions" class="v-search-suggestions" role="listbox" aria-label="Student suggestions"></div>
+              </div>
+              <div id="vf-error-student" class="vf-inline-error" role="alert" style="display:none;"></div>
+            </div>
+
+            <!-- Father Name Section (Optional) -->
+            <div class="form-group vf-field-group">
+              <div class="vf-field-bar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <label for="v-father-name" class="vf-field-label">Father Name <span class="vf-optional-label">(Optional)</span></label>
+              </div>
+              <div class="vf-input-wrap">
+                <input type="text" id="v-father-name" class="form-control vf-input-bar" placeholder="Father name (optional)...">
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: Class Section (Combobox: Type directly in bar + square dropdown button at end) & Parent Phone Number (Optional) -->
+          <div class="vf-row-2col">
+            <!-- Class Section -->
+            <div class="form-group vf-field-group">
+              <div class="vf-field-bar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+                <label for="v-class-select" class="vf-field-label">Class <span class="vf-optional-label">(Optional)</span></label>
+              </div>
+              <div class="vf-combobox-wrap" id="v-class-combobox-wrap">
+                <div class="vf-combobox-group">
+                  <input type="text" id="v-class-select" class="form-control vf-input-bar vf-combobox-input" placeholder="Select or type class..." autocomplete="off">
+                  <button type="button" id="v-class-dropdown-trigger" class="vf-combobox-square-btn" aria-label="Toggle class dropdown">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                </div>
+                <div id="v-class-dropdown-menu" class="vf-combobox-menu">
+                  <div class="vf-combobox-item" data-value="6">6</div>
+                  <div class="vf-combobox-item" data-value="7">7</div>
+                  <div class="vf-combobox-item" data-value="8">8</div>
+                  <div class="vf-combobox-item" data-value="pre9">pre9</div>
+                  <div class="vf-combobox-item" data-value="pre9(Arts)">pre9(Arts)</div>
+                  <div class="vf-combobox-item" data-value="9A">9A</div>
+                  <div class="vf-combobox-item" data-value="9B">9B</div>
+                  <div class="vf-combobox-item" data-value="9(Arts)">9(Arts)</div>
+                  <div class="vf-combobox-item" data-value="10">10</div>
+                  <div class="vf-combobox-item" data-value="10(arts)">10(arts)</div>
+                  <div class="vf-combobox-item" data-value="11">11</div>
+                  <div class="vf-combobox-item" data-value="11(arts)">11(arts)</div>
+                  <div class="vf-combobox-item" data-value="12">12</div>
+                  <div class="vf-combobox-item" data-value="12(arts)">12(arts)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Parent Phone Number Section (Optional) -->
+            <div class="form-group vf-field-group">
+              <div class="vf-field-bar">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#DC2626" stroke="#DC2626" stroke-width="0.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <label for="v-parent-phone" class="vf-field-label">Parent Phone Num <span class="vf-optional-label">(Optional)</span></label>
+              </div>
+              <div class="vf-input-wrap">
+                <input type="tel" id="v-parent-phone" class="form-control vf-input-bar" placeholder="Parent contact number (optional)...">
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 3: Incident Date & Time (Automatic System Live) -->
+          <div class="form-group vf-field-group">
+            <div class="vf-field-bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <label for="v-date-time" class="vf-field-label">Incident Date &amp; Time (Automatic)</label>
+            </div>
+            <div class="vf-input-wrap vf-datetime-box">
+              <div class="vf-cal-badge">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <input type="text" id="v-date-time" class="form-control vf-input-bar vf-date-input" readonly placeholder="Automatic system timestamp...">
+            </div>
+          </div>
+
+          <!-- Row 4: Violation Details Section -->
+          <div class="form-group vf-field-group">
+            <div class="vf-field-bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+              <label for="violation-details-input" class="vf-field-label">Violation Details *</label>
+            </div>
+            <textarea id="violation-details-input" class="form-control vf-textarea-bar" rows="2" dir="auto" placeholder="Describe the violation incident details..." required aria-describedby="vf-error-details"></textarea>
+            <div id="vf-error-details" class="vf-inline-error" role="alert" style="display:none;"></div>
+            
+            <div class="quick-tags vf-quick-tags">
+              <div class="vf-tags-label-row">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r=".5" fill="#DC2626"/></svg>
+                <span class="vf-tags-label">Tap quick infraction tag:</span>
+              </div>
+              <div class="vf-tags-flex">
+                <button type="button" class="tag-btn" data-tag="Late Arrival">Late Arrival</button>
+                <button type="button" class="tag-btn" data-tag="Uniform Violation">Uniform Violation</button>
+                <button type="button" class="tag-btn" data-tag="Disruptive Behavior">Disruptive Behavior</button>
+                <button type="button" class="tag-btn" data-tag="Fighting / Bullying">Fighting / Bullying</button>
+                <button type="button" class="tag-btn" data-tag="Mobile Phone">Mobile Phone</button>
+                <button type="button" class="tag-btn" data-tag="Incomplete Homework">Incomplete Homework</button>
+                <button type="button" class="tag-btn" data-tag="Disrespect">Disrespect</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 5: Severity Levels Section (Minimal, Elegant, No Icons) -->
+          <div class="form-group vf-field-group" style="margin-bottom: 0.25rem;">
+            <div class="vf-field-bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <label class="vf-field-label">Disciplinary Violation Level (Select One) *</label>
+            </div>
+            <div class="severity-selector vf-severity-selector">
+              <button type="button" class="sev-btn btn-sev-low" data-sev="Low" aria-label="Low Severity (5 points)">
+                <span class="sev-title">Low</span>
+                <span class="sev-points">+5 pts</span>
+              </button>
+              <button type="button" class="sev-btn btn-sev-medium active" data-sev="Medium" aria-label="Medium Severity (12 points)">
+                <span class="sev-title">Medium</span>
+                <span class="sev-points">+12 pts</span>
+              </button>
+              <button type="button" class="sev-btn btn-sev-high" data-sev="High" aria-label="High Severity (25 points)">
+                <span class="sev-title">High</span>
+                <span class="sev-points">+25 pts</span>
+              </button>
+              <button type="button" class="sev-btn btn-sev-extreme" data-sev="Extreme" aria-label="Extreme Severity (45 points)">
+                <span class="sev-title">Extreme</span>
+                <span class="sev-points">+45 pts</span>
+              </button>
+              <button type="button" class="sev-btn btn-sev-ultra" data-sev="Ultra" aria-label="Ultra Severity (75 points)">
+                <span class="sev-title">Ultra</span>
+                <span class="sev-points">+75 pts</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Row 6: Also Involved in Violation (Optional) -->
+          <div class="form-group vf-field-group" style="margin-top: 14px;">
+            <div class="vf-field-bar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <label for="vf-involved-search" class="vf-field-label">Also Involved in Violation <span class="vf-optional-label">(Optional)</span></label>
+            </div>
+            <div class="vf-input-wrap" style="position: relative;">
+              <input type="text" id="vf-involved-search" class="form-control vf-input-bar" placeholder="Type student name or class to add..." autocomplete="off">
+              <div id="vf-involved-suggestions" class="v-search-suggestions" role="listbox" aria-label="Involved student suggestions"></div>
+            </div>
+            <div id="vf-involved-chips" class="vf-involved-chips"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer vf-modal-footer">
+          <div id="v-member-author-chip" class="vf-author-attribution">Logging as: Administrator</div>
+          <div class="vf-footer-btns">
+            <button type="button" class="btn btn-secondary vf-cancel-btn" onclick="closeModal('add-violation-modal')">Cancel</button>
+            <button type="submit" id="vf-submit-btn" class="btn btn-danger vf-submit-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span id="vf-submit-label">Save Violation Record</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Action Button (FAB) for Raising Issues -->
+  <button id="mobile-fab-add-issue" class="mobile-fab" title="Raise New Issue" aria-label="Raise New Issue" onclick="window.appController.openAddIssueModal()">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+  </button>
+
+  <!-- ==========================================================================
+       MODAL 2B: ADD ISSUE
+       ========================================================================== -->
+  <div id="add-issue-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: #2563EB;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+          <span>Raise New Institute Issue</span>
+        </h3>
+        <button class="modal-close-btn" onclick="closeModal('add-issue-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="add-issue-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="issue-title-input" class="form-label">Issue Title / Problem Statement *</label>
+            <input type="text" id="issue-title-input" dir="auto" placeholder="e.g. Washroom hygiene, Late arrivals in 10th-A, Broken lights..." required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label for="issue-priority-select" class="form-label">Priority Level *</label>
+              <select id="issue-priority-select" required style="font-weight: 600;">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="issue-category-select" class="form-label">Category</label>
+              <select id="issue-category-select">
+                <option value="General Discipline">General Discipline</option>
+                <option value="Facilities & Maintenance">Facilities &amp; Maintenance</option>
+                <option value="Attendance & Punctuality">Attendance &amp; Punctuality</option>
+                <option value="Uniform & Hygiene">Uniform &amp; Hygiene</option>
+                <option value="Academic Integrity">Academic Integrity</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="issue-desc-input" class="form-label">Detailed Description / Context *</label>
+            <textarea id="issue-desc-input" rows="3" dir="auto" placeholder="Explain the problem and proposed steps for resolution (English or اردو میں تفصیل لکھیں)..." required></textarea>
+          </div>
+
+          <div class="auto-date-badge" style="font-size: 0.8rem; width: 100%;">
+            Creator: Current Member | Timestamp: Automatic System Detection
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-issue-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Issue Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2C: ISSUE DETAIL & COLLABORATIVE EFFORTS
+       ========================================================================== -->
+  <div id="issue-detail-modal" class="modal-overlay">
+    <div class="modal-container modal-wide">
+      <div class="modal-header">
+        <h3 id="detail-issue-title" class="modal-title urdu-text" dir="auto">Issue Detail</h3>
+        <button class="modal-close-btn" onclick="closeModal('issue-detail-modal')" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Badges & Meta Row -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span id="detail-issue-status" class="issue-status-pill status-pill-unsolved">Unsolved</span>
+            <span id="detail-issue-priority" class="issue-priority-pill prio-medium-pill">Medium Priority</span>
+            <span id="detail-issue-category" class="role-badge role-badge-member">General</span>
+          </div>
+          <div id="detail-issue-creator" style="font-size: 0.78rem; color: var(--text-muted);"></div>
+        </div>
+
+        <!-- Description Box -->
+        <div style="background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: var(--radius-control); padding: 1rem; margin-bottom: 1.25rem;">
+          <p id="detail-issue-desc" style="font-size: 0.95rem; color: var(--text-primary); line-height: 1.5; margin: 0;" dir="auto"></p>
+        </div>
+
+        <!-- Solve / Reopen Actions -->
+        <div id="detail-solve-btn-container" style="margin-bottom: 1.5rem;"></div>
+
+        <!-- EFFORTS SECTION -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1.25rem;">
+          <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.4rem;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+            <span>Staff Efforts & Collaboration Timeline</span>
+          </h4>
+          <p class="form-helper" style="margin-bottom: 1rem;">Any staff member can add their action or contribution towards solving this problem.</p>
+
+          <!-- Add Effort Input Box -->
+          <form id="add-effort-form" style="margin-bottom: 1.5rem; background: var(--bg-surface-alt); padding: 1rem; border-radius: var(--radius-control); border: 1px solid var(--border-color);">
+            <label for="new-effort-text" class="form-label" style="font-size: 0.85rem;">Log Your Effort / Contribution:</label>
+            <textarea id="new-effort-text" rows="2" dir="auto" placeholder="Describe the action you took (e.g. Held meeting with students, checked equipment, contacted parents... or اردو میں لکھیں)" required></textarea>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+              <span style="font-size: 0.76rem; color: var(--text-muted);">Attributed with your staff name & live timestamp</span>
+              <button type="submit" class="btn btn-primary btn-sm">+ Add Effort</button>
+            </div>
+          </form>
+
+          <!-- Timeline of Efforts -->
+          <div id="detail-efforts-list" class="efforts-timeline"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('issue-detail-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 4: STUDENT FULL PROFILE & PRINTABLE REPORT
+       ========================================================================== -->
+  <div id="student-profile-modal" class="modal-overlay">
+    <div class="modal-container modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title">Student Disciplinary Dossier</h3>
+        <button class="modal-close-btn" onclick="closeModal('student-profile-modal')" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="profile-hero">
+          <div class="profile-identity">
+            <div id="profile-avatar" class="profile-avatar-large">MH</div>
+            <div class="profile-names">
+              <h2 id="profile-student-name">Student Full Name</h2>
+              <div id="profile-student-meta" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">Class: 10th-A · Roll: 1001</div>
+            </div>
+          </div>
+          <div class="profile-meter-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <span id="profile-status-badge" class="meter-status-pill sev-safe">SAFE</span>
+              <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);"><span id="profile-score-percent">0%</span> Severity</span>
+            </div>
+            <div class="meter-track" style="height: 8px;">
+              <div id="profile-meter-fill" class="meter-fill" style="transform: scaleX(0); background-color: #10B981;"></div>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.35rem;">
+              Total Infractions: <strong id="profile-total-violations">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <button id="profile-add-violation-btn" class="btn btn-danger btn-sm" style="background: #DC2626; color: #FFFFFF;">Add Violation</button>
+          <button id="profile-edit-std-btn" class="btn btn-secondary btn-sm">Edit Student</button>
+          <button id="profile-delete-std-btn" class="btn btn-danger btn-sm" style="background: rgba(239, 68, 68, 0.12); color: #DC2626; border: 1px solid rgba(239, 68, 68, 0.3);">Delete Student (Admin)</button>
+          <button id="print-profile-btn" class="btn btn-primary btn-sm" onclick="window.print()">Print Dossier (PDF)</button>
+        </div>
+
+        <h4 style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.75rem; color: #DC2626;">Recorded Violations History</h4>
+        <div id="profile-violations-history"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('student-profile-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 5: STAFF MEMBERS & ROLE SWITCHER
+       ========================================================================== -->
+  <div id="staff-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Staff Members & Roles</h3>
+        <button class="modal-close-btn" onclick="closeModal('staff-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-helper" style="margin-bottom: 0.75rem;">Switch active account or manage staff credentials:</p>
+        <div id="staff-members-list" class="staff-list"></div>
+
+        <!-- Add New Member Form (Admin only) -->
+        <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">Register New Staff Member</h4>
+          <form id="new-member-form" style="display: flex; flex-direction: column; gap: 0.6rem;">
+            <input type="text" id="new-member-name" placeholder="Full Name (e.g. Mr. Bilal Ahmed)" required>
+            <input type="text" id="new-member-username" placeholder="Username (unique identifier)" required>
+            <input type="password" id="new-member-password" placeholder="Account Password" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <select id="new-member-role">
+                <option value="Member">Role: Member</option>
+                <option value="Admin">Role: Admin</option>
+              </select>
+              <input type="text" id="new-member-designation" placeholder="Designation">
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">+ Register Member</button>
+          </form>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('staff-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 6: SETTINGS, FIREBASE & DATA EXPORTS
+       ========================================================================== -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Settings & Data Management</h3>
+        <button class="modal-close-btn" onclick="closeModal('settings-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Firebase Setup -->
+        <div style="margin-bottom: 1.5rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #2563EB; margin-bottom: 0.35rem;">🔥 Firebase Live Cloud Synchronization</h4>
+          <p class="form-helper" style="margin-bottom: 0.75rem;">To share live real-time updates across staff devices outside the local network, connect your free Firebase project:</p>
+          <form id="firebase-config-form" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <input type="text" id="fb-api-key" placeholder="Firebase apiKey">
+            <input type="text" id="fb-project-id" placeholder="Firebase projectId">
+            <input type="text" id="fb-auth-domain" placeholder="Firebase authDomain (optional)">
+            <button type="submit" class="btn btn-primary btn-sm">Save & Connect Cloud Firebase</button>
+          </form>
+        </div>
+
+        <!-- Typography Settings -->
+        <div style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #8B5CF6; margin-bottom: 0.35rem;">✨ Typography & Smoothness</h4>
+          <p class="form-helper" style="margin-bottom: 0.75rem;">Configure font family and antialiasing preference:</p>
+          
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <div>
+              <label for="font-family-select" style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); display: block; margin-bottom: 0.25rem;">Font Family</label>
+              <select id="font-family-select" style="width: 100%; padding: 0.55rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 0.9rem;">
+                <option value="inter">🎯 Inter (Standard Crisp & Clean — Default)</option>
+                <option value="plus-jakarta">✨ Plus Jakarta Sans (Ultra-Smooth)</option>
+                <option value="outfit">🌸 Outfit (Curved & Modern)</option>
+                <option value="system">💻 System Default Font</option>
+              </select>
+            </div>
+            
+            <label style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-secondary); cursor: pointer;">
+              <input type="checkbox" id="font-smoothing-toggle" checked style="width: 18px; height: 18px; accent-color: var(--brand-primary);">
+              <span>Enhanced Subpixel Grayscale Antialiasing</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Excel / CSV Export -->
+        <div style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">📊 Excel & CSV Reports</h4>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button id="export-violations-csv-btn" class="btn btn-secondary btn-sm">Export Violations</button>
+            <button id="export-issues-csv-btn" class="btn btn-secondary btn-sm">Export Issues & Efforts</button>
+          </div>
+        </div>
+
+        <!-- Import Students -->
+        <div style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">📥 Import Students from CSV</h4>
+          <input type="file" id="import-students-csv-input" accept=".csv" style="padding: 0.45rem;">
+        </div>
+
+        <!-- Backup & Restore -->
+        <div style="margin-bottom: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">💾 JSON Backup & Restore</h4>
+          <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+            <button id="backup-json-btn" class="btn btn-primary btn-sm">Download Full Backup</button>
+            <label class="btn btn-secondary btn-sm" style="cursor: pointer; margin: 0;">
+              <span>Restore Backup</span>
+              <input type="file" id="restore-json-input" accept=".json" style="display: none;">
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Data -->
+        <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; color: #DC2626; margin-bottom: 0.35rem;">⚠️ Reset Sample Data</h4>
+          <p class="form-helper" style="margin-bottom: 0.75rem;">Reset all records to official Hadi Education System initial sample state.</p>
+          <button id="reset-demo-data-btn" class="btn btn-danger btn-sm" style="background: #DC2626; color: #FFFFFF;">Reset Demo Data</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('settings-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 7: ADD NEW STUDENT
+       ========================================================================== -->
+  <div id="add-student-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Add New Student Profile</h3>
+        <button class="modal-close-btn" onclick="closeModal('add-student-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="add-student-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="new-std-name" class="form-label">Full Name *</label>
+            <input type="text" id="new-std-name" placeholder="e.g. Abdullah Khan" required>
+          </div>
+          <div class="form-group">
+            <label for="new-std-father" class="form-label">Father Name</label>
+            <input type="text" id="new-std-father" placeholder="e.g. Muhammad Aslam">
+          </div>
+          <div class="form-group">
+            <label for="new-std-class" class="form-label">Class & Section *</label>
+            <input type="text" id="new-std-class" placeholder="e.g. 10th-A, 9th-B, 8th-Rose" required>
+          </div>
+          <div class="form-group">
+            <label for="new-std-roll" class="form-label">Roll Number</label>
+            <input type="text" id="new-std-roll" placeholder="e.g. 1042">
+          </div>
+          <div class="form-group">
+            <label for="new-std-phone" class="form-label">Guardian Contact Number</label>
+            <input type="tel" id="new-std-phone" placeholder="e.g. 0300-1234567">
+          </div>
+          <div class="form-group">
+            <label for="new-std-notes" class="form-label">Notes</label>
+            <textarea id="new-std-notes" rows="2" dir="auto" placeholder="Optional notes..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('add-student-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 8: EDIT STUDENT
+       ========================================================================== -->
+  <div id="edit-student-modal" class="modal-overlay">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Student Profile</h3>
+        <button class="modal-close-btn" onclick="closeModal('edit-student-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="edit-student-form">
+        <input type="hidden" id="edit-std-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="edit-std-name" class="form-label">Full Name *</label>
+            <input type="text" id="edit-std-name" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-std-father" class="form-label">Father Name</label>
+            <input type="text" id="edit-std-father" placeholder="Father name...">
+          </div>
+          <div class="form-group">
+            <label for="edit-std-class" class="form-label">Class & Section *</label>
+            <input type="text" id="edit-std-class" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-std-roll" class="form-label">Roll Number</label>
+            <input type="text" id="edit-std-roll">
+          </div>
+          <div class="form-group">
+            <label for="edit-std-phone" class="form-label">Guardian Contact</label>
+            <input type="tel" id="edit-std-phone">
+          </div>
+          <div class="form-group">
+            <label for="edit-std-notes" class="form-label">Notes</label>
+            <textarea id="edit-std-notes" rows="2" dir="auto"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('edit-student-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 9: CUSTOM CONFIRMATION POPUP
+       ========================================================================== -->
+  <div id="confirm-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" class="modal-title" style="color: #DC2626;">Confirm Action</h3>
+        <button class="modal-close-btn" onclick="closeModal('confirm-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" style="font-size: 0.95rem; line-height: 1.5;">Are you sure?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button type="button" id="confirm-modal-action-btn" class="btn btn-danger" style="background: #DC2626; color: #FFFFFF;">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 10: CREATE PDF REPORT
+       ========================================================================== -->
+  <div id="create-report-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Create Disciplinary PDF Report</h3>
+        <button class="modal-close-btn" onclick="closeModal('create-report-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="report-scope-select" class="form-label">Report Scope</label>
+          <select id="report-scope-select" class="violations-rect-select" style="width: 100%;">
+            <option value="all">All Students</option>
+            <option value="class">Specific Class</option>
+            <option value="student">Specific Student</option>
+          </select>
+        </div>
+        <div id="report-class-group" class="form-group" style="display: none;">
+          <label for="report-class-select" class="form-label">Select Class</label>
+          <select id="report-class-select" class="violations-rect-select" style="width: 100%;"></select>
+        </div>
+        <div id="report-student-group" class="form-group" style="display: none;">
+          <label for="report-student-select" class="form-label">Select Student</label>
+          <select id="report-student-select" class="violations-rect-select" style="width: 100%;"></select>
+        </div>
+        <div class="form-group">
+          <label for="report-date-range" class="form-label">Violation Date Range</label>
+          <select id="report-date-range" class="violations-rect-select" style="width: 100%;">
+            <option value="total">Total (All Time)</option>
+            <option value="3d">Last 3 Days</option>
+            <option value="1w">Last 1 Week</option>
+            <option value="1m">Last 1 Month</option>
+            <option value="custom">Custom Date Range</option>
+          </select>
+        </div>
+        <div id="report-custom-dates" class="violations-custom-dates" style="margin-top: 0; margin-bottom: 1rem;">
+          <label for="report-date-from" style="font-size: 0.82rem; font-weight: 700;">From:</label>
+          <input type="date" id="report-date-from" class="violations-date-input">
+          <label for="report-date-to" style="font-size: 0.82rem; font-weight: 700;">To:</label>
+          <input type="date" id="report-date-to" class="violations-date-input">
+        </div>
+      </div>
+      <div class="modal-footer" style="flex-wrap: wrap; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('create-report-modal')">Cancel</button>
+        <button type="button" id="preview-report-btn" class="btn btn-secondary" onclick="window.appController.generatePDFReport('preview')">Preview &amp; Print</button>
+        <button type="button" id="generate-pdf-report-btn" class="btn btn-primary" onclick="window.appController.generatePDFReport('pdf')">Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 11: VIOLATION FULL DETAILS
+       ========================================================================== -->
+  <div id="violation-detail-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Violation Incident Details</h3>
+        <button class="modal-close-btn" onclick="closeModal('violation-detail-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="violation-detail-body"></div>
+      <div class="modal-footer" id="violation-detail-footer" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+        <button type="button" id="vd-open-dossier-btn" class="btn btn-secondary" style="border-color: #D71935; color: #D71935; font-weight: 700;">View Student Dossier</button>
+        <div style="display: flex; gap: 8px; margin-left: auto;">
+          <button type="button" id="vd-delete-btn" class="btn btn-danger" style="display:none; background:#DC2626; color:#FFFFFF;">Delete Record</button>
+          <button type="button" class="btn btn-secondary" onclick="closeModal('violation-detail-modal')">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 12: REPORT PREVIEW & SAVE AS PDF
+       ========================================================================== -->
+  <div id="report-preview-modal" class="modal-overlay">
+    <div class="modal-container" style="max-width: 820px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Disciplinary Report Preview</h3>
+        <button class="modal-close-btn" onclick="closeModal('report-preview-modal')" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="report-preview-body" style="max-height: 68vh; overflow-y: auto; background: #FFFFFF; color: #0F172A; padding: 1.5rem; border-radius: 8px;"></div>
+      <div class="modal-footer" style="gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('report-preview-modal')">Close</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">Print</button>
+        <button type="button" class="btn btn-primary" onclick="window.appController.downloadCurrentReportPDF()">Save as PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top-level Printable Report Container (outside modals so @media print never hides it) -->
+  <div id="printable-student-report" class="printable-report"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Scripts: Firebase Config, Auth System & Collaborative Application -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="assets/js/firebase-config.js?v=v33masterform"></script>
+  <script src="assets/js/discipline-auth.js?v=v33masterform"></script>
+  <script src="assets/js/discipline-app.js?v=v106red"></script>
+
+  <!-- Service Worker Registration for Instant Launch & Offline Mode -->
+  <script>
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./discipline-sw.js').then(reg => {
+          reg.update();
+        }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
